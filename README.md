@@ -30,7 +30,6 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | **Lịch thi** | **Đăng ký môn** |
 | ![](docs/screenshots/exams.png) | ![](docs/screenshots/dang-ky-mon.png) |
 
-Thời khóa biểu dạng danh sách: [`docs/screenshots/tkb-agenda.png`](docs/screenshots/tkb-agenda.png).
 
 ## Kiến trúc
 

@@ -241,9 +241,10 @@ function renderFoot() {
     const logged = state.session.logged_in;
     const name = demo ? sampleStatus.name : state.session.name || state.session.username || "Chưa đăng nhập";
     const who = demo ? "Dữ liệu mẫu" : logged ? `MSSV ${state.session.username}` : "Chưa kết nối";
+    const avatar = initials(demo || logged ? name : "", "NL");
 
     render($("#side-foot"), html`
-        <div class="rail-avatar" title="${name} · ${who}">${initials(name, "NL")}</div>
+        <div class="rail-avatar" title="${name} · ${who}">${avatar}</div>
         <button class="icon-btn" data-act="demo-toggle" data-on="${demo ? "1" : ""}" title="Dữ liệu mẫu (Alt+D)">
             ${icon("spark", 20)}
         </button>
