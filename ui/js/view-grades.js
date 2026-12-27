@@ -40,7 +40,7 @@ export default {
                 ${stat("Tích luỹ (thang 10)", tally.gpa10, "Điểm trung bình toàn khoá")}
                 ${stat("Tích luỹ (thang 4)", tally.gpa4, "")}
                 ${stat("Tín chỉ đạt", tally.credits, `${terms.length} học kỳ đã có điểm`)}
-                ${stat("Xếp loại gần nhất", tally.rank, tally.term || "")}
+                ${stat("Xếp loại gần nhất", tally.rank, tally.term || "", tally.rank === "--" ? "muted" : "ok")}
             </div>
             <div class="card">
                 <div class="card-head">${icon("doc", 15)}<h3>Điểm theo học kỳ</h3>
@@ -121,10 +121,10 @@ function isFailed(subject) {
     return letterOf(subject).toUpperCase().startsWith("F");
 }
 
-function stat(label, value, foot) {
+function stat(label, value, foot, tone = gpaTone(value)) {
     return html`<div class="stat">
         <span class="k">${label}</span>
-        <span class="v" data-tone="${gpaTone(value)}">${value}</span>
+        <span class="v" data-tone="${tone}">${value}</span>
         ${foot ? html`<span class="f">${foot}</span>` : ""}
     </div>`;
 }

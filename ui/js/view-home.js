@@ -213,7 +213,7 @@ function studyCard(latest, rankedTerm) {
     return html`<div class="card">
         <div class="card-head">
             ${icon("doc", 15)}<h3>Kết quả học tập</h3>
-            <span class="right chip">${rankedTerm?.xep_loai_tkb_hk || "Chưa có"}</span>
+            <span class="right chip ${rankedTerm?.xep_loai_tkb_hk ? "chip-ok" : ""}">${rankedTerm?.xep_loai_tkb_hk || "Chưa có"}</span>
         </div>
         <div class="card-body">
             <div class="grid grid-3" style="gap:8px">
