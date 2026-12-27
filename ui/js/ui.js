@@ -148,3 +148,26 @@ export function dialog(config) {
         };
     });
 }
+
+/** Gắn ripple Material kiểu Android cho mọi phần tử tương tác (một lần cho cả app). */
+export function initRipple() {
+    const SELECTOR =
+        ".btn, .icon-btn, .nav-item, .fbtn, .segmented button, .wk, .term-head, .row[data-clickable='1'], .exam, .tkb-slot";
+    document.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        const host = event.target.closest(SELECTOR);
+        if (!host) return;
+        const rect = host.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.9;
+        const ripple = document.createElement("div");
+        ripple.className = "m3-ripple";
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+        host.appendChild(ripple);
+        const remove = () => ripple.remove();
+        ripple.addEventListener("animationend", remove, { once: true });
+        setTimeout(remove, 700);
+    });
+}

@@ -7,9 +7,10 @@ Thay thế bản web Next.js cũ bằng một app native: toàn bộ kết nối
 và xuất lịch nằm trong nhân Rust; giao diện là HTML/CSS/JS thuần nhúng trong binary, **không
 cần Node/npm khi build**.
 
-Giao diện lấy cảm hứng từ triết lý Hyprland: nền tối, viền nhấn gradient cyan → green,
-bo góc + lớp kính mờ, chuyển động mượt và ưu tiên bàn phím (số "workspace" 1–5 trên nav,
-`Alt+1…5` chuyển mục, `F1` mở bảng phím tắt kiểu cheatsheet).
+Giao diện theo **Material 3 Expressive (Android native)**: nền tối tonal, màu nhấn
+lavender, navigation rail kiểu Android tablet, bo góc lớn, pill buttons, ripple và
+chuyển động shared-axis/spring; vẫn ưu tiên bàn phím (`Alt+1…5` chuyển mục, `Alt+D` dữ
+liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 
 ![Tổng quan](docs/screenshots/home.png)
 

@@ -77,6 +77,8 @@ const PATHS = {
         '<path d="M4.5 20.5V6.2L12 3.5l7.5 2.7v14.3"/><path d="M9.5 20.5v-5.2h5v5.2M8.5 9h1.2M14.3 9h1.2M8.5 12.2h1.2M14.3 12.2h1.2"/>',
     wallet:
         '<rect x="3.5" y="6" width="17" height="13.5" rx="2.4"/><path d="M3.5 10.5h17M16.5 15.2h1.5"/>',
+    keyboard:
+        '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.2 9.6h.1M9.8 9.6h.1M13.4 9.6h.1M17 9.6h.1M6.2 12.6h.1M9.8 12.6h.1M13.4 12.6h.1M17 12.6h.1M8 15.6h8"/>',
 };
 
 export function icon(name, size = 17, stroke = 1.75) {

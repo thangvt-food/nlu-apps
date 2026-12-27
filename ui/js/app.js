@@ -4,8 +4,8 @@
    ========================================================================== */
 import { appStatus, data, forgetAll, hasBridge, login, logout } from "./api.js";
 import { sampleExams, sampleGrades, sampleRegistration, sampleStatus, sampleTkb } from "./sample.js";
-import { closeSheet, dialog, openSheet, toast } from "./ui.js";
-import { $, $$, html, icon, initials, render, safe } from "./util.js";
+import { closeSheet, dialog, initRipple, openSheet, toast } from "./ui.js";
+import { $, $$, html, icon, initials, render } from "./util.js";
 import home from "./view-home.js";
 import tkb from "./view-tkb.js";
 import grades from "./view-grades.js";
@@ -60,21 +60,14 @@ async function init() {
     renderFoot();
     renderTopActions();
     bindShell();
+    initRipple();
     await navigate(home.id);
 }
 
 function bindShell() {
     $("#nav").onclick = handleShellAction;
     $("#view-actions").onclick = handleShellAction;
-    $("#keyhints").onclick = handleShellAction;
-    const foot = $("#side-foot");
-    foot.onclick = handleShellAction;
-    foot.onchange = (event) => {
-        const toggle = event.target.closest("[data-act='demo-toggle']");
-        if (!toggle) return;
-        if (toggle.checked) enableDemo();
-        else exitDemo();
-    };
+    $("#side-foot").onclick = handleShellAction;
 
     window.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
@@ -116,12 +109,15 @@ function handleShellAction(event) {
         doLogout();
     } else if (act === "exit-demo") {
         exitDemo();
+    } else if (act === "demo-toggle") {
+        if (state.demo) exitDemo();
+        else enableDemo();
     } else if (act === "help") {
         openHelp();
     }
 }
 
-/** Bảng phím tắt kiểu cheatsheet (SUPER+/) của Hyprland. */
+/** Bảng phím tắt (cheatsheet). */
 function openHelp() {
     const rows = [
         [["Alt", "1"], "Tổng quan"],
@@ -136,7 +132,7 @@ function openHelp() {
     ];
     openSheet(
         "Phím tắt",
-        "Điều hướng kiểu Hyprland — không cần chuột",
+        "Điều hướng không cần chuột",
         html`<div class="help-grid">
                 ${rows.map(
                     ([keys, desc]) => html`<div class="help-row">
@@ -156,6 +152,9 @@ function openHelp() {
 async function navigate(id) {
     const view = VIEWS[id] || home;
     const switching = state.active !== view.id;
+    const prevIndex = ORDER.indexOf(state.active);
+    const nextIndex = ORDER.indexOf(view.id);
+    const direction = nextIndex >= prevIndex ? "forward" : "back";
     if (switching) closeSheet();
     state.active = view.id;
     const token = ++navToken;
@@ -169,6 +168,8 @@ async function navigate(id) {
 
     const content = $("#content");
     content.onclick = content.onchange = content.oninput = content.onkeydown = null;
+    content.dataset.transition = switching ? "view" : "update";
+    content.dataset.dir = direction;
     if (switching) content.scrollTop = 0;
     render(content, html`<div class="loading-strip"><span></span><span></span><span></span></div>`);
 
@@ -186,6 +187,7 @@ async function navigate(id) {
         const body = await view.render(ctx);
         if (token !== navToken) return;
         render(content, body);
+        stagger(content);
         if (ctx.subtitle) $("#view-sub").textContent = ctx.subtitle;
         view.wire?.(ctx);
     } catch (error) {
@@ -205,33 +207,32 @@ async function navigate(id) {
     }
 }
 
-/* --------------------------------- Sidebar --------------------------------- */
+/** Gán chỉ số stagger cho các khối nội dung trực tiếp để chuyển cảnh nhịp nhàng. */
+function stagger(content) {
+    [...content.children].forEach((child, index) => child.style.setProperty("--i", String(index)));
+}
 
-const workspace = (n) => html`<span class="ws" aria-hidden="true">${n}</span>`;
+/* --------------------------------- Navigation rail --------------------------------- */
+
+function navButton(view, index) {
+    return html`<button class="nav-item" data-nav="${view.id}" data-act="nav" title="${view.title} (Alt+${index + 1})">
+        <span class="nav-icon">${icon(view.icon, 22, 1.8)}</span>
+        <span>${view.label}</span>
+    </button>`;
+}
 
 function renderNav() {
-    render($("#nav"), html`
-        <button class="nav-item" data-nav="${home.id}" data-act="nav" title="${home.title} (Alt+1)">
-            ${workspace(1)}${icon(home.icon, 17)}<span>${home.label}</span>
-        </button>
-        <div class="nav-label">Học vụ</div>
-        ${ACADEMIC.map(
-            (view, index) => html`<button class="nav-item" data-nav="${view.id}" data-act="nav" title="${view.title} (Alt+${index + 2})">
-                ${workspace(index + 2)}${icon(view.icon, 17)}<span>${view.label}</span>
-                ${state.demo ? html`<span class="tag">mẫu</span>` : ""}
-            </button>`,
-        )}
-    `);
+    render($("#nav"), html`${[home, ...ACADEMIC].map((view, index) => navButton(view, index))}`);
 }
 
 function renderTopActions() {
     render($("#view-actions"), html`
         ${state.demo
-            ? html`<span class="chip chip-warn">${icon("spark", 12)}Dữ liệu mẫu</span>
-                  <button class="btn btn-sm" data-act="exit-demo">${icon("x", 13)}Thoát demo</button>`
+            ? html`<span class="chip chip-warn">${icon("spark", 13)}Dữ liệu mẫu</span>
+                  <button class="btn btn-sm" data-act="exit-demo">${icon("x", 14)}Thoát demo</button>`
             : state.session.logged_in
-              ? html`<span class="chip chip-ok">${icon("check", 12)}Đã kết nối cổng DKMH</span>`
-              : html`<button class="btn btn-primary btn-sm" data-act="login">${icon("key", 14)}Đăng nhập</button>`}
+              ? html`<span class="chip chip-ok">${icon("check", 13)}Đã kết nối cổng DKMH</span>`
+              : html`<button class="btn btn-primary btn-sm" data-act="login">${icon("key", 15)}Đăng nhập</button>`}
     `);
 }
 
@@ -239,27 +240,17 @@ function renderFoot() {
     const demo = state.demo;
     const logged = state.session.logged_in;
     const name = demo ? sampleStatus.name : state.session.name || state.session.username || "Chưa đăng nhập";
-    const sub = demo ? "Đang xem dữ liệu mẫu" : logged ? `MSSV ${state.session.username}` : "Chưa kết nối cổng DKMH";
+    const who = demo ? "Dữ liệu mẫu" : logged ? `MSSV ${state.session.username}` : "Chưa kết nối";
 
     render($("#side-foot"), html`
-        <div class="session">
-            <span class="avatar">${initials(name, "NL")}</span>
-            <div class="grow">
-                <div class="n">${name}</div>
-                <div class="u">${sub}</div>
-            </div>
-        </div>
-        <label class="switch" title="Xem giao diện với dữ liệu mẫu, không kết nối cổng đào tạo">
-            <input type="checkbox" data-act="demo-toggle" ${demo ? safe("checked") : safe("")} />
-            <span>Xem dữ liệu mẫu</span>
-        </label>
-        <div class="side-actions">
-            ${demo
-                ? html`<button class="btn btn-sm btn-block" data-act="exit-demo">${icon("x", 14)}Thoát demo</button>`
-                : logged
-                  ? html`<button class="btn btn-sm btn-block" data-act="logout">${icon("logout", 14)}Đăng xuất</button>`
-                  : html`<button class="btn btn-primary btn-sm btn-block" data-act="login">${icon("key", 14)}Đăng nhập</button>`}
-        </div>
+        <div class="rail-avatar" title="${name} · ${who}">${initials(name, "NL")}</div>
+        <button class="icon-btn" data-act="demo-toggle" data-on="${demo ? "1" : ""}" title="Dữ liệu mẫu (Alt+D)">
+            ${icon("spark", 20)}
+        </button>
+        <button class="icon-btn" data-act="help" title="Phím tắt (F1)">${icon("keyboard", 20)}</button>
+        ${logged
+            ? html`<button class="icon-btn" data-act="logout" title="Đăng xuất">${icon("logout", 20)}</button>`
+            : html`<button class="icon-btn" data-act="login" title="Đăng nhập">${icon("key", 20)}</button>`}
     `);
 }
 
