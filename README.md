@@ -34,6 +34,17 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | ![](docs/screenshots/exams.png) | ![](docs/screenshots/dang-ky-mon.png) |
 
 
+## Video giới thiệu
+
+[![NLU Hub — video giới thiệu](docs/promo/poster.png)](docs/promo/nlu-hub-promo-1080p.mp4)
+
+Video 30 giây (1920×1080, 30fps, có nhạc nền) dựng từ các ảnh mockup của app bằng
+`scripts/make-promo.py` (Python + PIL + numpy + ffmpeg). Dựng lại bằng:
+
+```bash
+python3 scripts/make-promo.py render
+```
+
 ## Kiến trúc
 
 ```
