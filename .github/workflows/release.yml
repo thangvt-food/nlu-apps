@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  # Chạy thử (workflow_dispatch): chỉ build Linux, kết quả nằm trong Artifacts của run.
+  # Chạy thử (workflow_dispatch): chỉ build Linux, artifact gọn nhẹ để test trên máy Arch/CachyOS.
   test-linux:
     if: github.event_name == 'workflow_dispatch'
     name: Test build (Linux)
@@ -22,12 +22,23 @@ jobs:
       - name: Build bundles
         uses: ./.github/actions/build-bundles
 
+      - name: Prepare slim test artifact
+        shell: bash
+        run: |
+          mkdir -p test-release/arch-package
+          # Gói nguồn cho pacman/makepkg (PKGBUILD + .SRCINFO + tar.gz) — hợp với CachyOS/Arch.
+          cp release/*.tar.gz release/PKGBUILD release/.SRCINFO test-release/arch-package/ 2>/dev/null || true
+          # Binary release chỉ ~6.5 MB: chạy trực tiếp được nếu máy đã có webkit2gtk-4.1.
+          cp src-tauri/target/release/nlu-hub test-release/nlu-hub-linux-x86_64
+          ls -la test-release test-release/arch-package
+
       - name: Upload test bundles
         uses: actions/upload-artifact@v4
         with:
           name: nlu-hub-linux-test-build
-          path: release/*
+          path: test-release/
           retention-days: 14
+          include-hidden-files: true
 
   # Push tag v*: build đủ 3 hệ điều hành rồi phát hành GitHub Release công khai.
   release:

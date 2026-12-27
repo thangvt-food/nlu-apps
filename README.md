@@ -93,10 +93,14 @@ khoản của bất kỳ ai.**
 Workflow `.github/workflows/release.yml`:
 
 - **Chạy thử** (`workflow_dispatch` hoặc bấm *Run workflow* trên tab Actions): chạy
-  `cargo test`, chỉ build **Linux** (`.deb`, `.rpm`, `.AppImage`) và đưa file vào
-  **Artifacts** của run để tải về test — không tạo release.
+  `cargo test`, chỉ build **Linux** rồi upload **Artifacts** của run (không tạo release).
+  Artifact `nlu-hub-linux-test-build` gọn nhẹ gồm:
+  - `nlu-hub-linux-x86_64` (~6.5 MB): binary release, chạy trực tiếp nếu máy có `webkit2gtk-4.1`.
+  - `arch-package/`: `PKGBUILD`, `.SRCINFO`, `*.tar.gz` (~2.7 MB) — dựng gói pacman bằng
+    `makepkg -si` trên CachyOS/Arch.
 - **Phát hành chính thức** (push tag `v*`): build thêm Windows (`.msi`, `.exe`) và
-  macOS (`.dmg`), sau đó đăng tất cả lên **GitHub Release công khai**:
+  macOS (`.dmg`), cùng đủ gói Linux (`.deb`, `.rpm`, `.AppImage`, gói pacman), sau đó đăng
+  tất cả lên **GitHub Release công khai**:
 
 ```bash
 # Cập nhật version trong src-tauri/tauri.conf.json + src-tauri/Cargo.toml, sau đó:

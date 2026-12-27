@@ -1,5 +1,5 @@
 name: Build NLU Hub bundles
-description: Cài phụ thuộc, chạy cargo test, build Tauri bundles và gom tất cả gói vào thư mục release/
+description: Cài phụ thuộc, chạy cargo test, build Tauri bundles và gom gói cài đặt vào release/
 
 runs:
   using: composite
@@ -29,7 +29,20 @@ runs:
       shell: bash
       run: cargo test --manifest-path src-tauri/Cargo.toml --lib
 
+    # Tauri CLI biên dịch từ source rất lâu nên cache binary lại cho các lần sau.
+    - name: Cache Tauri CLI
+      id: tauri-cli-cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/bin/tauri
+          ~/.cargo/bin/tauri.exe
+          ~/.cargo/bin/cargo-tauri
+          ~/.cargo/bin/cargo-tauri.exe
+        key: tauri-cli-v2-${{ runner.os }}-${{ runner.arch }}
+
     - name: Install Tauri CLI
+      if: steps.tauri-cli-cache.outputs.cache-hit != 'true'
       shell: bash
       run: cargo install tauri-cli --version "^2" --locked
 
@@ -37,6 +50,7 @@ runs:
       shell: bash
       run: cargo tauri build
 
+    # Không gom các AppImage công cụ (linuxdeploy-*.AppImage) vào release.
     - name: Collect bundles
       shell: bash
       run: |
@@ -44,9 +58,12 @@ runs:
         find src-tauri/target/release/bundle -type f \( \
           -name '*.deb' -o \
           -name '*.rpm' -o \
-          -name '*.AppImage' -o \
           -name '*.msi' -o \
           -name '*.exe' -o \
-          -name '*.dmg' \
+          -name '*.dmg' -o \
+          \( -name '*.AppImage' ! -name 'linuxdeploy*' \) -o \
+          -path '*/pacman/*.tar.gz' -o \
+          -path '*/pacman/PKGBUILD' -o \
+          -path '*/pacman/.SRCINFO' \
         \) -exec cp {} release/ \;
         ls -la release
