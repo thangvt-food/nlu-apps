@@ -1,0 +1,1421 @@
+{
+ "voice": "gtts-vi",
+ "tempo": 1.25,
+ "lines": {
+  "hook": {
+   "text": "Mỗi kỳ học, bạn phải mở bao nhiêu tab? Lịch học, điểm số, học phí… quên mất?",
+   "words": [
+    {
+     "text": "Mỗi",
+     "offset": 0.0,
+     "duration": 0.224
+    },
+    {
+     "text": "kỳ",
+     "offset": 0.224,
+     "duration": 0.224
+    },
+    {
+     "text": "học,",
+     "offset": 0.4479,
+     "duration": 0.224
+    },
+    {
+     "text": "bạn",
+     "offset": 0.6719,
+     "duration": 0.224
+    },
+    {
+     "text": "phải",
+     "offset": 0.8958,
+     "duration": 0.224
+    },
+    {
+     "text": "mở",
+     "offset": 1.1198,
+     "duration": 0.224
+    },
+    {
+     "text": "bao",
+     "offset": 1.3438,
+     "duration": 0.224
+    },
+    {
+     "text": "nhiêu",
+     "offset": 1.5677,
+     "duration": 0.224
+    },
+    {
+     "text": "tab?",
+     "offset": 1.7917,
+     "duration": 0.224
+    },
+    {
+     "text": "Lịch",
+     "offset": 2.1037,
+     "duration": 0.3144
+    },
+    {
+     "text": "học,",
+     "offset": 2.418,
+     "duration": 0.3144
+    },
+    {
+     "text": "điểm",
+     "offset": 2.7324,
+     "duration": 0.3144
+    },
+    {
+     "text": "số,",
+     "offset": 3.0467,
+     "duration": 0.3144
+    },
+    {
+     "text": "học",
+     "offset": 3.3611,
+     "duration": 0.3144
+    },
+    {
+     "text": "phí…",
+     "offset": 3.6755,
+     "duration": 0.3144
+    },
+    {
+     "text": "quên",
+     "offset": 3.9898,
+     "duration": 0.3144
+    },
+    {
+     "text": "mất?",
+     "offset": 4.3042,
+     "duration": 0.3144
+    }
+   ]
+  },
+  "reveal": {
+   "text": "Đây rồi! NLU Hub — ứng dụng desktop cho sinh viên Đại học Nông Lâm thành phố Hồ Chí Minh. Gọn, nhanh, mượt như native.",
+   "words": [
+    {
+     "text": "Đây",
+     "offset": 0.0,
+     "duration": 0.4283
+    },
+    {
+     "text": "rồi!",
+     "offset": 0.4283,
+     "duration": 0.4283
+    },
+    {
+     "text": "NLU",
+     "offset": 0.8567,
+     "duration": 0.4283
+    },
+    {
+     "text": "Hub",
+     "offset": 1.285,
+     "duration": 0.4283
+    },
+    {
+     "text": "ứng",
+     "offset": 1.8014,
+     "duration": 0.2013
+    },
+    {
+     "text": "dụng",
+     "offset": 2.0027,
+     "duration": 0.2013
+    },
+    {
+     "text": "desktop",
+     "offset": 2.204,
+     "duration": 0.4027
+    },
+    {
+     "text": "cho",
+     "offset": 2.6067,
+     "duration": 0.2013
+    },
+    {
+     "text": "sinh",
+     "offset": 2.808,
+     "duration": 0.2013
+    },
+    {
+     "text": "viên",
+     "offset": 3.0094,
+     "duration": 0.2013
+    },
+    {
+     "text": "Đại",
+     "offset": 3.2107,
+     "duration": 0.2013
+    },
+    {
+     "text": "học",
+     "offset": 3.412,
+     "duration": 0.2013
+    },
+    {
+     "text": "Nông",
+     "offset": 3.6134,
+     "duration": 0.2013
+    },
+    {
+     "text": "Lâm",
+     "offset": 3.8147,
+     "duration": 0.2013
+    },
+    {
+     "text": "thành",
+     "offset": 4.016,
+     "duration": 0.2013
+    },
+    {
+     "text": "phố",
+     "offset": 4.2174,
+     "duration": 0.2013
+    },
+    {
+     "text": "Hồ",
+     "offset": 4.4187,
+     "duration": 0.2013
+    },
+    {
+     "text": "Chí",
+     "offset": 4.62,
+     "duration": 0.2013
+    },
+    {
+     "text": "Minh.",
+     "offset": 4.8214,
+     "duration": 0.2013
+    },
+    {
+     "text": "Gọn,",
+     "offset": 5.1107,
+     "duration": 0.2732
+    },
+    {
+     "text": "nhanh,",
+     "offset": 5.3839,
+     "duration": 0.2732
+    },
+    {
+     "text": "mượt",
+     "offset": 5.6572,
+     "duration": 0.2732
+    },
+    {
+     "text": "như",
+     "offset": 5.9304,
+     "duration": 0.2732
+    },
+    {
+     "text": "native.",
+     "offset": 6.2036,
+     "duration": 0.8197
+    }
+   ]
+  },
+  "overview": {
+   "text": "Mở app là thấy lớp sắp tới, lịch hôm nay, điểm tích luỹ, điểm rèn luyện và học phí còn nợ. Tất cả trong một màn hình.",
+   "words": [
+    {
+     "text": "Mở",
+     "offset": 0.0,
+     "duration": 0.2696
+    },
+    {
+     "text": "app",
+     "offset": 0.2696,
+     "duration": 0.2696
+    },
+    {
+     "text": "là",
+     "offset": 0.5391,
+     "duration": 0.2696
+    },
+    {
+     "text": "thấy",
+     "offset": 0.8087,
+     "duration": 0.2696
+    },
+    {
+     "text": "lớp",
+     "offset": 1.0782,
+     "duration": 0.2696
+    },
+    {
+     "text": "sắp",
+     "offset": 1.3478,
+     "duration": 0.2696
+    },
+    {
+     "text": "tới,",
+     "offset": 1.6173,
+     "duration": 0.2696
+    },
+    {
+     "text": "lịch",
+     "offset": 1.8869,
+     "duration": 0.2696
+    },
+    {
+     "text": "hôm",
+     "offset": 2.1565,
+     "duration": 0.2696
+    },
+    {
+     "text": "nay,",
+     "offset": 2.426,
+     "duration": 0.2696
+    },
+    {
+     "text": "điểm",
+     "offset": 2.6956,
+     "duration": 0.2696
+    },
+    {
+     "text": "tích",
+     "offset": 2.9651,
+     "duration": 0.2696
+    },
+    {
+     "text": "luỹ,",
+     "offset": 3.2347,
+     "duration": 0.2696
+    },
+    {
+     "text": "điểm",
+     "offset": 3.5043,
+     "duration": 0.2696
+    },
+    {
+     "text": "rèn",
+     "offset": 3.7738,
+     "duration": 0.2696
+    },
+    {
+     "text": "luyện",
+     "offset": 4.0434,
+     "duration": 0.2696
+    },
+    {
+     "text": "và",
+     "offset": 4.3129,
+     "duration": 0.2696
+    },
+    {
+     "text": "học",
+     "offset": 4.5825,
+     "duration": 0.2696
+    },
+    {
+     "text": "phí",
+     "offset": 4.852,
+     "duration": 0.2696
+    },
+    {
+     "text": "còn",
+     "offset": 5.1216,
+     "duration": 0.2696
+    },
+    {
+     "text": "nợ.",
+     "offset": 5.3912,
+     "duration": 0.2696
+    },
+    {
+     "text": "Tất",
+     "offset": 5.7487,
+     "duration": 0.2203
+    },
+    {
+     "text": "cả",
+     "offset": 5.969,
+     "duration": 0.2203
+    },
+    {
+     "text": "trong",
+     "offset": 6.1893,
+     "duration": 0.2203
+    },
+    {
+     "text": "một",
+     "offset": 6.4096,
+     "duration": 0.2203
+    },
+    {
+     "text": "màn",
+     "offset": 6.63,
+     "duration": 0.2203
+    },
+    {
+     "text": "hình.",
+     "offset": 6.8503,
+     "duration": 0.2203
+    }
+   ]
+  },
+  "tkb": {
+   "text": "Thời khóa biểu lưới tuần hoặc danh sách. Chuyển tuần có hiệu ứng trượt, tự cuộn tới tuần đang chọn, và xuất file ÍC S đồng bộ Google Calendar.",
+   "words": [
+    {
+     "text": "Thời",
+     "offset": 0.0,
+     "duration": 0.2296
+    },
+    {
+     "text": "khóa",
+     "offset": 0.2296,
+     "duration": 0.2296
+    },
+    {
+     "text": "biểu",
+     "offset": 0.4592,
+     "duration": 0.2296
+    },
+    {
+     "text": "lưới",
+     "offset": 0.6888,
+     "duration": 0.2296
+    },
+    {
+     "text": "tuần",
+     "offset": 0.9184,
+     "duration": 0.2296
+    },
+    {
+     "text": "hoặc",
+     "offset": 1.148,
+     "duration": 0.2296
+    },
+    {
+     "text": "danh",
+     "offset": 1.3777,
+     "duration": 0.2296
+    },
+    {
+     "text": "sách.",
+     "offset": 1.6073,
+     "duration": 0.2296
+    },
+    {
+     "text": "Chuyển",
+     "offset": 1.9249,
+     "duration": 0.2416
+    },
+    {
+     "text": "tuần",
+     "offset": 2.1664,
+     "duration": 0.2416
+    },
+    {
+     "text": "có",
+     "offset": 2.408,
+     "duration": 0.2416
+    },
+    {
+     "text": "hiệu",
+     "offset": 2.6495,
+     "duration": 0.2416
+    },
+    {
+     "text": "ứng",
+     "offset": 2.8911,
+     "duration": 0.2416
+    },
+    {
+     "text": "trượt,",
+     "offset": 3.1327,
+     "duration": 0.2416
+    },
+    {
+     "text": "tự",
+     "offset": 3.3742,
+     "duration": 0.2416
+    },
+    {
+     "text": "cuộn",
+     "offset": 3.6158,
+     "duration": 0.2416
+    },
+    {
+     "text": "tới",
+     "offset": 3.8573,
+     "duration": 0.2416
+    },
+    {
+     "text": "tuần",
+     "offset": 4.0989,
+     "duration": 0.2416
+    },
+    {
+     "text": "đang",
+     "offset": 4.3404,
+     "duration": 0.2416
+    },
+    {
+     "text": "chọn,",
+     "offset": 4.582,
+     "duration": 0.2416
+    },
+    {
+     "text": "và",
+     "offset": 4.8236,
+     "duration": 0.2416
+    },
+    {
+     "text": "xuất",
+     "offset": 5.0651,
+     "duration": 0.2416
+    },
+    {
+     "text": "file",
+     "offset": 5.3067,
+     "duration": 0.4831
+    },
+    {
+     "text": "ÍC",
+     "offset": 5.7898,
+     "duration": 0.2416
+    },
+    {
+     "text": "S",
+     "offset": 6.0314,
+     "duration": 0.2416
+    },
+    {
+     "text": "đồng",
+     "offset": 6.2729,
+     "duration": 0.2416
+    },
+    {
+     "text": "bộ",
+     "offset": 6.5145,
+     "duration": 0.2416
+    },
+    {
+     "text": "Google",
+     "offset": 6.756,
+     "duration": 0.4831
+    },
+    {
+     "text": "Calendar.",
+     "offset": 7.2391,
+     "duration": 0.7247
+    }
+   ]
+  },
+  "grades": {
+   "text": "Bảng điểm từng học kỳ, thang mười và hệ bốn. Lịch thi đếm ngược từng môn — không bỏ sót kỳ nào.",
+   "words": [
+    {
+     "text": "Bảng",
+     "offset": 0.0,
+     "duration": 0.2619
+    },
+    {
+     "text": "điểm",
+     "offset": 0.2619,
+     "duration": 0.2619
+    },
+    {
+     "text": "từng",
+     "offset": 0.5237,
+     "duration": 0.2619
+    },
+    {
+     "text": "học",
+     "offset": 0.7856,
+     "duration": 0.2619
+    },
+    {
+     "text": "kỳ,",
+     "offset": 1.0474,
+     "duration": 0.2619
+    },
+    {
+     "text": "thang",
+     "offset": 1.3093,
+     "duration": 0.2619
+    },
+    {
+     "text": "mười",
+     "offset": 1.5712,
+     "duration": 0.2619
+    },
+    {
+     "text": "và",
+     "offset": 1.833,
+     "duration": 0.2619
+    },
+    {
+     "text": "hệ",
+     "offset": 2.0949,
+     "duration": 0.2619
+    },
+    {
+     "text": "bốn.",
+     "offset": 2.3568,
+     "duration": 0.2619
+    },
+    {
+     "text": "Lịch",
+     "offset": 2.7066,
+     "duration": 0.2379
+    },
+    {
+     "text": "thi",
+     "offset": 2.9446,
+     "duration": 0.2379
+    },
+    {
+     "text": "đếm",
+     "offset": 3.1825,
+     "duration": 0.2379
+    },
+    {
+     "text": "ngược",
+     "offset": 3.4205,
+     "duration": 0.2379
+    },
+    {
+     "text": "từng",
+     "offset": 3.6584,
+     "duration": 0.2379
+    },
+    {
+     "text": "môn",
+     "offset": 3.8964,
+     "duration": 0.2379
+    },
+    {
+     "text": "không",
+     "offset": 4.2223,
+     "duration": 0.2306
+    },
+    {
+     "text": "bỏ",
+     "offset": 4.4529,
+     "duration": 0.2306
+    },
+    {
+     "text": "sót",
+     "offset": 4.6835,
+     "duration": 0.2306
+    },
+    {
+     "text": "kỳ",
+     "offset": 4.9141,
+     "duration": 0.2306
+    },
+    {
+     "text": "nào.",
+     "offset": 5.1447,
+     "duration": 0.2306
+    }
+   ]
+  },
+  "dkmh": {
+   "text": "Đăng ký môn ngay trong app: xem nhóm tổ, sĩ số, lịch học; ghi danh hay huỷ chỉ một cú nhấp, có xác nhận rõ ràng.",
+   "words": [
+    {
+     "text": "Đăng",
+     "offset": 0.0,
+     "duration": 0.225
+    },
+    {
+     "text": "ký",
+     "offset": 0.225,
+     "duration": 0.225
+    },
+    {
+     "text": "môn",
+     "offset": 0.4499,
+     "duration": 0.225
+    },
+    {
+     "text": "ngay",
+     "offset": 0.6749,
+     "duration": 0.225
+    },
+    {
+     "text": "trong",
+     "offset": 0.8999,
+     "duration": 0.225
+    },
+    {
+     "text": "app:",
+     "offset": 1.1249,
+     "duration": 0.225
+    },
+    {
+     "text": "xem",
+     "offset": 1.4378,
+     "duration": 0.3033
+    },
+    {
+     "text": "nhóm",
+     "offset": 1.7411,
+     "duration": 0.3033
+    },
+    {
+     "text": "tổ,",
+     "offset": 2.0444,
+     "duration": 0.3033
+    },
+    {
+     "text": "sĩ",
+     "offset": 2.3476,
+     "duration": 0.3033
+    },
+    {
+     "text": "số,",
+     "offset": 2.6509,
+     "duration": 0.3033
+    },
+    {
+     "text": "lịch",
+     "offset": 2.9542,
+     "duration": 0.3033
+    },
+    {
+     "text": "học;",
+     "offset": 3.2575,
+     "duration": 0.3033
+    },
+    {
+     "text": "ghi",
+     "offset": 3.6487,
+     "duration": 0.242
+    },
+    {
+     "text": "danh",
+     "offset": 3.8907,
+     "duration": 0.242
+    },
+    {
+     "text": "hay",
+     "offset": 4.1326,
+     "duration": 0.242
+    },
+    {
+     "text": "huỷ",
+     "offset": 4.3746,
+     "duration": 0.242
+    },
+    {
+     "text": "chỉ",
+     "offset": 4.6165,
+     "duration": 0.242
+    },
+    {
+     "text": "một",
+     "offset": 4.8585,
+     "duration": 0.242
+    },
+    {
+     "text": "cú",
+     "offset": 5.1004,
+     "duration": 0.242
+    },
+    {
+     "text": "nhấp,",
+     "offset": 5.3424,
+     "duration": 0.242
+    },
+    {
+     "text": "có",
+     "offset": 5.5843,
+     "duration": 0.242
+    },
+    {
+     "text": "xác",
+     "offset": 5.8263,
+     "duration": 0.242
+    },
+    {
+     "text": "nhận",
+     "offset": 6.0682,
+     "duration": 0.242
+    },
+    {
+     "text": "rõ",
+     "offset": 6.3102,
+     "duration": 0.242
+    },
+    {
+     "text": "ràng.",
+     "offset": 6.5521,
+     "duration": 0.242
+    }
+   ]
+  },
+  "hocvu": {
+   "text": "Học phí từng kỳ, chương trình đào tạo, môn tiên quyết, thông báo, lý lịch và gửi góp ý — gọn trong mục Học vụ.",
+   "words": [
+    {
+     "text": "Học",
+     "offset": 0.0,
+     "duration": 0.287
+    },
+    {
+     "text": "phí",
+     "offset": 0.287,
+     "duration": 0.287
+    },
+    {
+     "text": "từng",
+     "offset": 0.574,
+     "duration": 0.287
+    },
+    {
+     "text": "kỳ,",
+     "offset": 0.861,
+     "duration": 0.287
+    },
+    {
+     "text": "chương",
+     "offset": 1.1479,
+     "duration": 0.287
+    },
+    {
+     "text": "trình",
+     "offset": 1.4349,
+     "duration": 0.287
+    },
+    {
+     "text": "đào",
+     "offset": 1.7219,
+     "duration": 0.287
+    },
+    {
+     "text": "tạo,",
+     "offset": 2.0089,
+     "duration": 0.287
+    },
+    {
+     "text": "môn",
+     "offset": 2.2959,
+     "duration": 0.287
+    },
+    {
+     "text": "tiên",
+     "offset": 2.5829,
+     "duration": 0.287
+    },
+    {
+     "text": "quyết,",
+     "offset": 2.8698,
+     "duration": 0.287
+    },
+    {
+     "text": "thông",
+     "offset": 3.1568,
+     "duration": 0.287
+    },
+    {
+     "text": "báo,",
+     "offset": 3.4438,
+     "duration": 0.287
+    },
+    {
+     "text": "lý",
+     "offset": 3.7308,
+     "duration": 0.287
+    },
+    {
+     "text": "lịch",
+     "offset": 4.0178,
+     "duration": 0.287
+    },
+    {
+     "text": "và",
+     "offset": 4.3048,
+     "duration": 0.287
+    },
+    {
+     "text": "gửi",
+     "offset": 4.5917,
+     "duration": 0.287
+    },
+    {
+     "text": "góp",
+     "offset": 4.8787,
+     "duration": 0.287
+    },
+    {
+     "text": "ý",
+     "offset": 5.1657,
+     "duration": 0.287
+    },
+    {
+     "text": "gọn",
+     "offset": 5.5407,
+     "duration": 0.2382
+    },
+    {
+     "text": "trong",
+     "offset": 5.7789,
+     "duration": 0.2382
+    },
+    {
+     "text": "mục",
+     "offset": 6.0171,
+     "duration": 0.2382
+    },
+    {
+     "text": "Học",
+     "offset": 6.2554,
+     "duration": 0.2382
+    },
+    {
+     "text": "vụ.",
+     "offset": 6.4936,
+     "duration": 0.2382
+    }
+   ]
+  },
+  "eval": {
+   "text": "Khảo sát giảng viên tự động, gửi hàng loạt phiếu còn thiếu. Điểm rèn luyện có công cụ tính điểm và nhập liệu hàng loạt.",
+   "words": [
+    {
+     "text": "Khảo",
+     "offset": 0.0,
+     "duration": 0.2549
+    },
+    {
+     "text": "sát",
+     "offset": 0.2549,
+     "duration": 0.2549
+    },
+    {
+     "text": "giảng",
+     "offset": 0.5098,
+     "duration": 0.2549
+    },
+    {
+     "text": "viên",
+     "offset": 0.7646,
+     "duration": 0.2549
+    },
+    {
+     "text": "tự",
+     "offset": 1.0195,
+     "duration": 0.2549
+    },
+    {
+     "text": "động,",
+     "offset": 1.2744,
+     "duration": 0.2549
+    },
+    {
+     "text": "gửi",
+     "offset": 1.5293,
+     "duration": 0.2549
+    },
+    {
+     "text": "hàng",
+     "offset": 1.7842,
+     "duration": 0.2549
+    },
+    {
+     "text": "loạt",
+     "offset": 2.039,
+     "duration": 0.2549
+    },
+    {
+     "text": "phiếu",
+     "offset": 2.2939,
+     "duration": 0.2549
+    },
+    {
+     "text": "còn",
+     "offset": 2.5488,
+     "duration": 0.2549
+    },
+    {
+     "text": "thiếu.",
+     "offset": 2.8037,
+     "duration": 0.2549
+    },
+    {
+     "text": "Điểm",
+     "offset": 3.1465,
+     "duration": 0.2063
+    },
+    {
+     "text": "rèn",
+     "offset": 3.3529,
+     "duration": 0.2063
+    },
+    {
+     "text": "luyện",
+     "offset": 3.5592,
+     "duration": 0.2063
+    },
+    {
+     "text": "có",
+     "offset": 3.7656,
+     "duration": 0.2063
+    },
+    {
+     "text": "công",
+     "offset": 3.9719,
+     "duration": 0.2063
+    },
+    {
+     "text": "cụ",
+     "offset": 4.1782,
+     "duration": 0.2063
+    },
+    {
+     "text": "tính",
+     "offset": 4.3846,
+     "duration": 0.2063
+    },
+    {
+     "text": "điểm",
+     "offset": 4.5909,
+     "duration": 0.2063
+    },
+    {
+     "text": "và",
+     "offset": 4.7972,
+     "duration": 0.2063
+    },
+    {
+     "text": "nhập",
+     "offset": 5.0036,
+     "duration": 0.2063
+    },
+    {
+     "text": "liệu",
+     "offset": 5.2099,
+     "duration": 0.2063
+    },
+    {
+     "text": "hàng",
+     "offset": 5.4162,
+     "duration": 0.2063
+    },
+    {
+     "text": "loạt.",
+     "offset": 5.6226,
+     "duration": 0.2063
+    }
+   ]
+  },
+  "services": {
+   "text": "Việc làm, nhà trọ, đồ thất lạc, thi giấy phép lái xe và cổng NLS Online — mở ngay trong app, không cần nhớ đường link.",
+   "words": [
+    {
+     "text": "Việc",
+     "offset": 0.0,
+     "duration": 0.2693
+    },
+    {
+     "text": "làm,",
+     "offset": 0.2693,
+     "duration": 0.2693
+    },
+    {
+     "text": "nhà",
+     "offset": 0.5386,
+     "duration": 0.2693
+    },
+    {
+     "text": "trọ,",
+     "offset": 0.8079,
+     "duration": 0.2693
+    },
+    {
+     "text": "đồ",
+     "offset": 1.0772,
+     "duration": 0.2693
+    },
+    {
+     "text": "thất",
+     "offset": 1.3464,
+     "duration": 0.2693
+    },
+    {
+     "text": "lạc,",
+     "offset": 1.6157,
+     "duration": 0.2693
+    },
+    {
+     "text": "thi",
+     "offset": 1.885,
+     "duration": 0.2693
+    },
+    {
+     "text": "giấy",
+     "offset": 2.1543,
+     "duration": 0.2693
+    },
+    {
+     "text": "phép",
+     "offset": 2.4236,
+     "duration": 0.2693
+    },
+    {
+     "text": "lái",
+     "offset": 2.6929,
+     "duration": 0.2693
+    },
+    {
+     "text": "xe",
+     "offset": 2.9622,
+     "duration": 0.2693
+    },
+    {
+     "text": "và",
+     "offset": 3.2315,
+     "duration": 0.2693
+    },
+    {
+     "text": "cổng",
+     "offset": 3.5008,
+     "duration": 0.2693
+    },
+    {
+     "text": "NLS",
+     "offset": 3.7701,
+     "duration": 0.2693
+    },
+    {
+     "text": "Online",
+     "offset": 4.0393,
+     "duration": 0.8079
+    },
+    {
+     "text": "mở",
+     "offset": 4.9352,
+     "duration": 0.2431
+    },
+    {
+     "text": "ngay",
+     "offset": 5.1784,
+     "duration": 0.2431
+    },
+    {
+     "text": "trong",
+     "offset": 5.4215,
+     "duration": 0.2431
+    },
+    {
+     "text": "app,",
+     "offset": 5.6646,
+     "duration": 0.2431
+    },
+    {
+     "text": "không",
+     "offset": 5.9078,
+     "duration": 0.2431
+    },
+    {
+     "text": "cần",
+     "offset": 6.1509,
+     "duration": 0.2431
+    },
+    {
+     "text": "nhớ",
+     "offset": 6.394,
+     "duration": 0.2431
+    },
+    {
+     "text": "đường",
+     "offset": 6.6372,
+     "duration": 0.2431
+    },
+    {
+     "text": "link.",
+     "offset": 6.8803,
+     "duration": 0.2431
+    }
+   ]
+  },
+  "tech": {
+   "text": "Viết bằng Rust và Tauri hai: nhẹ, bảo mật, bộ nhớ đệm xem được khi mất mạng. Miễn phí, mã nguồn mở, trên Windows, macOS và Linux.",
+   "words": [
+    {
+     "text": "Viết",
+     "offset": 0.0,
+     "duration": 0.2544
+    },
+    {
+     "text": "bằng",
+     "offset": 0.2544,
+     "duration": 0.2544
+    },
+    {
+     "text": "Rust",
+     "offset": 0.5089,
+     "duration": 0.2544
+    },
+    {
+     "text": "và",
+     "offset": 0.7633,
+     "duration": 0.2544
+    },
+    {
+     "text": "Tauri",
+     "offset": 1.0177,
+     "duration": 0.5089
+    },
+    {
+     "text": "hai:",
+     "offset": 1.5266,
+     "duration": 0.2544
+    },
+    {
+     "text": "nhẹ,",
+     "offset": 1.8691,
+     "duration": 0.2572
+    },
+    {
+     "text": "bảo",
+     "offset": 2.1262,
+     "duration": 0.2572
+    },
+    {
+     "text": "mật,",
+     "offset": 2.3834,
+     "duration": 0.2572
+    },
+    {
+     "text": "bộ",
+     "offset": 2.6405,
+     "duration": 0.2572
+    },
+    {
+     "text": "nhớ",
+     "offset": 2.8977,
+     "duration": 0.2572
+    },
+    {
+     "text": "đệm",
+     "offset": 3.1548,
+     "duration": 0.2572
+    },
+    {
+     "text": "xem",
+     "offset": 3.412,
+     "duration": 0.2572
+    },
+    {
+     "text": "được",
+     "offset": 3.6692,
+     "duration": 0.2572
+    },
+    {
+     "text": "khi",
+     "offset": 3.9263,
+     "duration": 0.2572
+    },
+    {
+     "text": "mất",
+     "offset": 4.1835,
+     "duration": 0.2572
+    },
+    {
+     "text": "mạng.",
+     "offset": 4.4406,
+     "duration": 0.2572
+    },
+    {
+     "text": "Miễn",
+     "offset": 4.7858,
+     "duration": 0.2877
+    },
+    {
+     "text": "phí,",
+     "offset": 5.0735,
+     "duration": 0.2877
+    },
+    {
+     "text": "mã",
+     "offset": 5.3612,
+     "duration": 0.2877
+    },
+    {
+     "text": "nguồn",
+     "offset": 5.649,
+     "duration": 0.2877
+    },
+    {
+     "text": "mở,",
+     "offset": 5.9367,
+     "duration": 0.2877
+    },
+    {
+     "text": "trên",
+     "offset": 6.2244,
+     "duration": 0.2877
+    },
+    {
+     "text": "Windows,",
+     "offset": 6.5122,
+     "duration": 0.5755
+    },
+    {
+     "text": "macOS",
+     "offset": 7.0876,
+     "duration": 0.5755
+    },
+    {
+     "text": "và",
+     "offset": 7.6631,
+     "duration": 0.2877
+    },
+    {
+     "text": "Linux.",
+     "offset": 7.9508,
+     "duration": 0.5755
+    }
+   ]
+  },
+  "cta": {
+   "text": "NLU Hub — học kỳ của bạn, gọn trong một ứng dụng. Tải ngay trên GitHub, link ở phần mô tả. Nhớ để lại một ngôi sao nhé!",
+   "words": [
+    {
+     "text": "NLU",
+     "offset": 0.0,
+     "duration": 0.4595
+    },
+    {
+     "text": "Hub",
+     "offset": 0.4595,
+     "duration": 0.4595
+    },
+    {
+     "text": "học",
+     "offset": 1.0071,
+     "duration": 0.2366
+    },
+    {
+     "text": "kỳ",
+     "offset": 1.2437,
+     "duration": 0.2366
+    },
+    {
+     "text": "của",
+     "offset": 1.4803,
+     "duration": 0.2366
+    },
+    {
+     "text": "bạn,",
+     "offset": 1.717,
+     "duration": 0.2366
+    },
+    {
+     "text": "gọn",
+     "offset": 1.9536,
+     "duration": 0.2366
+    },
+    {
+     "text": "trong",
+     "offset": 2.1902,
+     "duration": 0.2366
+    },
+    {
+     "text": "một",
+     "offset": 2.4269,
+     "duration": 0.2366
+    },
+    {
+     "text": "ứng",
+     "offset": 2.6635,
+     "duration": 0.2366
+    },
+    {
+     "text": "dụng.",
+     "offset": 2.9001,
+     "duration": 0.2366
+    },
+    {
+     "text": "Tải",
+     "offset": 3.2248,
+     "duration": 0.2463
+    },
+    {
+     "text": "ngay",
+     "offset": 3.4711,
+     "duration": 0.2463
+    },
+    {
+     "text": "trên",
+     "offset": 3.7174,
+     "duration": 0.2463
+    },
+    {
+     "text": "GitHub,",
+     "offset": 3.9637,
+     "duration": 0.4926
+    },
+    {
+     "text": "link",
+     "offset": 4.4562,
+     "duration": 0.2463
+    },
+    {
+     "text": "ở",
+     "offset": 4.7025,
+     "duration": 0.2463
+    },
+    {
+     "text": "phần",
+     "offset": 4.9488,
+     "duration": 0.2463
+    },
+    {
+     "text": "mô",
+     "offset": 5.1951,
+     "duration": 0.2463
+    },
+    {
+     "text": "tả.",
+     "offset": 5.4414,
+     "duration": 0.2463
+    },
+    {
+     "text": "Nhớ",
+     "offset": 5.7757,
+     "duration": 0.2081
+    },
+    {
+     "text": "để",
+     "offset": 5.9839,
+     "duration": 0.2081
+    },
+    {
+     "text": "lại",
+     "offset": 6.192,
+     "duration": 0.2081
+    },
+    {
+     "text": "một",
+     "offset": 6.4001,
+     "duration": 0.2081
+    },
+    {
+     "text": "ngôi",
+     "offset": 6.6083,
+     "duration": 0.2081
+    },
+    {
+     "text": "sao",
+     "offset": 6.8164,
+     "duration": 0.2081
+    },
+    {
+     "text": "nhé!",
+     "offset": 7.0246,
+     "duration": 0.2081
+    }
+   ]
+  }
+ }
+}

@@ -9,7 +9,7 @@ cần Node/npm khi build**.
 
 Giao diện theo **Material 3 Expressive (Android native)**: nền tối tonal, màu nhấn
 lavender, navigation rail kiểu Android tablet, bo góc lớn, pill buttons, ripple và
-chuyển động shared-axis/spring; vẫn ưu tiên bàn phím (`Alt+1…5` chuyển mục, `Alt+D` dữ
+chuyển động shared-axis/spring; vẫn ưu tiên bàn phím (`Alt+1…8` chuyển mục, `Alt+D` dữ
 liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 
 ![Tổng quan](docs/screenshots/home.png)
@@ -32,17 +32,38 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | ![](docs/screenshots/tkb-grid.png) | ![](docs/screenshots/grades.png) |
 | **Lịch thi** | **Đăng ký môn** |
 | ![](docs/screenshots/exams.png) | ![](docs/screenshots/dang-ky-mon.png) |
+| **Học vụ & học phí** | **Đánh giá khảo sát** |
+| ![](docs/screenshots/hoc-vu.png) | ![](docs/screenshots/danh-gia.png) |
+| **Điểm rèn luyện (DRL)** | **Dịch vụ sinh viên** |
+| ![](docs/screenshots/drl.png) | ![](docs/screenshots/dich-vu.png) |
+
+> Ảnh minh hoạ dùng dữ liệu mẫu giả định, vẽ lại đồng nhất theo design system của app
+> bằng `scripts/make-shots.py` (nguồn: `docs/promo/shots/`).
 
 
 ## Video giới thiệu
 
 [![NLU Hub — video giới thiệu](docs/promo/poster.png)](docs/promo/nlu-hub-promo-1080p.mp4)
 
-Video 30 giây (1920×1080, 30fps, có nhạc nền) dựng từ các ảnh mockup của app bằng
-`scripts/make-promo.py` (Python + PIL + numpy + ffmpeg). Dựng lại bằng:
+Video ~84 giây (1920×1080, 30fps, H.264 + AAC) có **lời thoại tiếng Việt, phụ đề khớp
+từng từ, nhạc nền và hiệu ứng âm thanh**; dựng hoàn toàn bằng Python (PIL + numpy) +
+`ffmpeg`, không dùng template/CapCut.
+
+- Ảnh sản phẩm chuẩn hoá (9 màn, 1680×1050): `docs/promo/shots/` — vẽ bởi
+  `scripts/make-shots.py`, không còn banner demo.
+- Kịch bản & storyboard: [`docs/promo/script.md`](docs/promo/script.md).
+- Lời thoại + mốc từng từ: `docs/promo/voice/` (`timing.json` + mp3), sinh bởi
+  `scripts/make-voice-gtts.py` (gTTS dự phòng, đã cắt khoảng lặng + EQ + nén) hoặc
+  `scripts/make-voice.py` (Edge TTS neural `vi-VN-HoaiMyNeural` khi service không chặn).
+- Dựng video: `scripts/make-promo.py` — camera pan/zoom bám callout, chuyển cảnh, dialog
+  xác nhận, kinetic type, nhạc synth 112 BPM tự mix + ducking theo giọng nói.
+
+Dựng lại toàn bộ:
 
 ```bash
-python3 scripts/make-promo.py render
+python3 scripts/make-shots.py
+python3 scripts/make-promo.py render   # đọc docs/promo/voice + shots
+# (tuỳ chọn) tạo lại voiceover: xem docstring scripts/make-voice-gtts.py / make-voice.py
 ```
 
 ## Kiến trúc
@@ -57,7 +78,7 @@ src-tauri/            Nhân Rust (không có Node ở bất kỳ bước build n
 ui/                   Giao diện: HTML + CSS + ES module thuần (không bundler)
   js/api.js           Cầu nối duy nhất sang Rust qua window.__TAURI__.core.invoke
   js/sample.js        Dữ liệu mẫu tự sinh (tên môn/giảng viên đều giả định)
-  js/view-*.js        Năm màn hình
+  js/view-*.js        Tám màn hình
 .github/workflows/    Build đa nền tảng + phát hành GitHub Release công khai
 ```
 
