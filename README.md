@@ -90,18 +90,19 @@ khoản của bất kỳ ai.**
 
 ## Phát hành công khai qua GitHub Actions
 
-Workflow `.github/workflows/release.yml` chạy trên `ubuntu-22.04`, `windows-latest`,
-`macos-latest`, build `.deb/.rpm/.AppImage`, `.msi/.exe`, `.dmg` rồi đăng lên **GitHub
-Release công khai**:
+Workflow `.github/workflows/release.yml`:
+
+- **Chạy thử** (`workflow_dispatch` hoặc bấm *Run workflow* trên tab Actions): chạy
+  `cargo test`, chỉ build **Linux** (`.deb`, `.rpm`, `.AppImage`) và đưa file vào
+  **Artifacts** của run để tải về test — không tạo release.
+- **Phát hành chính thức** (push tag `v*`): build thêm Windows (`.msi`, `.exe`) và
+  macOS (`.dmg`), sau đó đăng tất cả lên **GitHub Release công khai**:
 
 ```bash
 # Cập nhật version trong src-tauri/tauri.conf.json + src-tauri/Cargo.toml, sau đó:
 git tag v0.1.0
 git push origin v0.1.0
 ```
-
-Chạy workflow thủ công (`workflow_dispatch`) sẽ phát hành một bản `nightly` (prerelease)
-để thử quy trình trước khi gắn tag chính thức.
 
 ## Phạm vi bản demo
 

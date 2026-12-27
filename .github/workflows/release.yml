@@ -11,12 +11,19 @@ permissions:
 
 jobs:
   build:
-    name: Build (${{ matrix.os }})
+    name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Release ({0})', matrix.os) || 'Test build (Linux)' }}
+    # Chạy thử (workflow_dispatch) chỉ build Linux; Windows/macOS chỉ build khi push tag v*.
+    if: ${{ !matrix.release_only || startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-latest]
+        include:
+          - os: ubuntu-22.04
+          - os: windows-latest
+            release_only: true
+          - os: macos-latest
+            release_only: true
 
     steps:
       - name: Checkout
@@ -65,11 +72,21 @@ jobs:
           \) -exec cp {} release/ \;
           ls -la release
 
+      # Chạy thử: không tạo release, chỉ để file trong Artifacts của run để tải về test.
+      - name: Upload test bundles
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nlu-hub-linux-test-build
+          path: release/*
+          retention-days: 14
+
+      # Push tag v*: build đủ 3 hệ điều hành rồi phát hành GitHub Release công khai.
       - name: Publish public release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'nightly' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'Nightly build' }}
-          prerelease: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
           generate_release_notes: true
           files: release/*
