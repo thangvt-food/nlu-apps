@@ -2,6 +2,7 @@ mod commands;
 mod dkmh;
 mod error;
 mod ics;
+mod services;
 mod store;
 
 use tauri::Manager;
@@ -23,7 +24,21 @@ pub fn run() {
             commands::fetch_exams,
             commands::fetch_registration,
             commands::export_ics,
-            commands::clear_cache
+            commands::clear_cache,
+            commands::register_section,
+            commands::survey_forms,
+            commands::survey_questions,
+            commands::survey_submit,
+            commands::drl_status,
+            commands::drl_login,
+            commands::drl_logout,
+            commands::drl_class_list,
+            commands::drl_class_grades,
+            commands::drl_student_detail,
+            commands::drl_save_student,
+            commands::nls_fetch,
+            commands::open_external,
+            commands::open_nls_window
         ])
         .run(tauri::generate_context!())
         .expect("Không chạy được ứng dụng NLU Hub");

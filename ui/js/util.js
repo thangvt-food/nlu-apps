@@ -79,6 +79,10 @@ const PATHS = {
         '<rect x="3.5" y="6" width="17" height="13.5" rx="2.4"/><path d="M3.5 10.5h17M16.5 15.2h1.5"/>',
     keyboard:
         '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.2 9.6h.1M9.8 9.6h.1M13.4 9.6h.1M17 9.6h.1M6.2 12.6h.1M9.8 12.6h.1M13.4 12.6h.1M17 12.6h.1M8 15.6h8"/>',
+    star: '<path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/>',
+    edit: '<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M12.5 5.5l4 4"/>',
+    briefcase:
+        '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V5.8a1.8 1.8 0 0 1 1.8-1.8h3.4a1.8 1.8 0 0 1 1.8 1.8v1.7M3.5 12.4h17"/>',
 };
 
 export function icon(name, size = 17, stroke = 1.75) {

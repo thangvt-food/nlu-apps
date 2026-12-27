@@ -2,7 +2,7 @@
    app.js — vỏ ứng dụng: điều hướng, phiên đăng nhập, chế độ dữ liệu mẫu.
    Mọi lời gọi mạng đi qua api.js → Rust; ở đây chỉ quản lý giao diện.
    ========================================================================== */
-import { appStatus, data, forgetAll, hasBridge, login, logout } from "./api.js";
+import { appStatus, data, forgetAll, hasBridge, login, logout, openExternal } from "./api.js";
 import { sampleExams, sampleGrades, sampleRegistration, sampleStatus, sampleTkb } from "./sample.js";
 import { closeSheet, dialog, initRipple, openSheet, toast } from "./ui.js";
 import { $, $$, html, icon, initials, render } from "./util.js";
@@ -11,6 +11,8 @@ import tkb from "./view-tkb.js";
 import grades from "./view-grades.js";
 import exams from "./view-exams.js";
 import dkmh from "./view-dkmh.js";
+import evaluation from "./view-evaluation.js";
+import services from "./view-services.js";
 
 const VIEWS = {
     [home.id]: home,
@@ -18,9 +20,11 @@ const VIEWS = {
     [grades.id]: grades,
     [exams.id]: exams,
     [dkmh.id]: dkmh,
+    [evaluation.id]: evaluation,
+    [services.id]: services,
 };
-const ORDER = [home.id, tkb.id, grades.id, exams.id, dkmh.id];
-const ACADEMIC = [tkb, grades, exams, dkmh];
+const ORDER = [home.id, tkb.id, grades.id, exams.id, dkmh.id, evaluation.id, services.id];
+const ACADEMIC = [tkb, grades, exams, dkmh, evaluation, services];
 
 const state = {
     session: {
@@ -69,6 +73,16 @@ function bindShell() {
     $("#view-actions").onclick = handleShellAction;
     $("#side-foot").onclick = handleShellAction;
 
+    document.addEventListener("click", (event) => {
+        const link = event.target.closest(".rich-html a, [data-external]");
+        if (!link) return;
+        event.preventDefault();
+        const href = link.dataset.external || link.getAttribute("href") || "";
+        if (/^https?:\/\//i.test(href)) {
+            openExternal(href).catch((error) => toast(error.message || "Không mở được liên kết.", "danger"));
+        }
+    });
+
     window.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
             const sheet = $("#sheet");
@@ -95,7 +109,7 @@ function bindShell() {
                 other?.click();
                 return;
             }
-            const digit = /^Digit([1-5])$/.exec(event.code || "");
+            const digit = /^Digit([1-7])$/.exec(event.code || "");
             if (digit) {
                 event.preventDefault();
                 navigate(ORDER[Number(digit[1]) - 1]);
@@ -133,6 +147,8 @@ function openHelp() {
         [["Alt", "3"], "Bảng điểm"],
         [["Alt", "4"], "Lịch thi"],
         [["Alt", "5"], "Đăng ký môn"],
+        [["Alt", "6"], "Đánh giá: Khảo sát giảng viên & Điểm rèn luyện"],
+        [["Alt", "7"], "Dịch vụ sinh viên (NLS, việc làm, đồ thất lạc…)"],
         [["Alt", "D"], "Bật / tắt dữ liệu mẫu"],
         [["Alt", "M"], "Đổi Lưới / Danh sách trong Thời khóa biểu"],
         [["Esc"], "Đóng panel chi tiết"],

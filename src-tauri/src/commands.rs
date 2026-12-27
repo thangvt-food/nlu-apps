@@ -1,5 +1,6 @@
 use crate::dkmh::{self, Dkmh, HocKyInfo, Req, TokenSet};
 use crate::error::{AppError, Result};
+use crate::services::{self, Services};
 use crate::store::{Credentials, Session, Store};
 use chrono::{Local, TimeZone};
 use serde_json::{json, Value};
@@ -13,6 +14,8 @@ pub struct AppState {
     pub client: Dkmh,
     pub store: Store,
     pub session: tokio::sync::Mutex<Option<Session>>,
+    pub services: Services,
+    pub drl_cookie: tokio::sync::Mutex<Option<String>>,
 }
 
 impl AppState {
@@ -31,6 +34,8 @@ impl AppState {
             client,
             store,
             session: tokio::sync::Mutex::new(session),
+            services: Services::new(),
+            drl_cookie: tokio::sync::Mutex::new(None),
         })
     }
 }
@@ -444,4 +449,192 @@ fn download_dir() -> Option<PathBuf> {
         .iter()
         .map(|name| home.join(name))
         .find(|path| path.is_dir())
+}
+
+/* ========================== Đăng ký môn: ghi danh ========================== */
+
+#[tauri::command]
+pub async fn register_section(
+    state: tauri::State<'_, AppState>,
+    id_to_hoc: String,
+    checked: bool,
+) -> Result<Value> {
+    let id = id_to_hoc.trim();
+    if id.is_empty() {
+        return Err(AppError::api("Thiếu mã nhóm tổ để đăng ký."));
+    }
+    let value = guarded(&state, &Dkmh::register_section(id, checked)).await?;
+    if value.get("result").and_then(Value::as_bool) == Some(false) {
+        let message = value
+            .get("message")
+            .and_then(Value::as_str)
+            .unwrap_or("Cổng DKMH từ chối thao tác đăng ký.");
+        return Err(AppError::api(message.to_string()));
+    }
+    if let Some(code) = value.get("code").and_then(Value::as_i64) {
+        if code != 200 {
+            let message = value
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or("Cổng DKMH từ chối thao tác đăng ký.");
+            return Err(AppError::api(message.to_string()));
+        }
+    }
+    Ok(value)
+}
+
+/* ========================= Khảo sát giảng viên (zms) ========================= */
+
+#[tauri::command]
+pub async fn survey_forms(state: tauri::State<'_, AppState>) -> Result<Value> {
+    guarded(&state, &Dkmh::survey_forms()).await
+}
+
+#[tauri::command]
+pub async fn survey_questions(
+    state: tauri::State<'_, AppState>,
+    id_form: String,
+    id_doi_tuong: String,
+) -> Result<Value> {
+    if id_form.trim().is_empty() || id_doi_tuong.trim().is_empty() {
+        return Err(AppError::api("Thiếu thông tin đợt khảo sát hoặc đối tượng."));
+    }
+    guarded(&state, &Dkmh::survey_questions(id_form.trim(), id_doi_tuong.trim())).await
+}
+
+#[tauri::command]
+pub async fn survey_submit(
+    state: tauri::State<'_, AppState>,
+    id_form: String,
+    id_doi_tuong: String,
+    ds_tra_loi: Value,
+) -> Result<Value> {
+    if id_form.trim().is_empty() || id_doi_tuong.trim().is_empty() {
+        return Err(AppError::api("Thiếu thông tin đợt khảo sát hoặc đối tượng."));
+    }
+    if !ds_tra_loi.is_array() {
+        return Err(AppError::api("Danh sách câu trả lời không hợp lệ."));
+    }
+    let value = guarded(
+        &state,
+        &Dkmh::survey_submit(id_form.trim(), id_doi_tuong.trim(), &ds_tra_loi),
+    )
+    .await?;
+    if value.get("result").and_then(Value::as_bool) == Some(false) {
+        let message = value
+            .get("message")
+            .and_then(Value::as_str)
+            .unwrap_or("Cổng DKMH từ chối bài khảo sát.");
+        return Err(AppError::api(message.to_string()));
+    }
+    Ok(value)
+}
+
+/* ========================= Điểm rèn luyện (DRL) ========================= */
+
+async fn drl_cookie(state: &AppState) -> Result<String> {
+    state
+        .drl_cookie
+        .lock()
+        .await
+        .clone()
+        .ok_or_else(|| AppError::auth("Chưa đăng nhập hệ thống Đánh giá rèn luyện."))
+}
+
+#[tauri::command]
+pub async fn drl_status(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let logged = state.drl_cookie.lock().await.is_some();
+    Ok(json!({ "logged_in": logged }))
+}
+
+#[tauri::command]
+pub async fn drl_login(
+    state: tauri::State<'_, AppState>,
+    username: String,
+    password: String,
+) -> Result<Value> {
+    let username = username.trim().to_string();
+    if username.is_empty() || password.is_empty() {
+        return Err(AppError::auth("Nhập đủ MSSV và mật khẩu DRL."));
+    }
+    let cookie = state.services.drl_login(&username, &password).await?;
+    *state.drl_cookie.lock().await = Some(cookie);
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub async fn drl_logout(state: tauri::State<'_, AppState>) -> Result<Value> {
+    *state.drl_cookie.lock().await = None;
+    Ok(json!({ "ok": true }))
+}
+
+#[tauri::command]
+pub async fn drl_class_list(state: tauri::State<'_, AppState>) -> Result<String> {
+    let cookie = drl_cookie(&state).await?;
+    state.services.drl_class_list(&cookie).await
+}
+
+#[tauri::command]
+pub async fn drl_class_grades(state: tauri::State<'_, AppState>) -> Result<String> {
+    let cookie = drl_cookie(&state).await?;
+    state.services.drl_class_grades(&cookie).await
+}
+
+#[tauri::command]
+pub async fn drl_student_detail(
+    state: tauri::State<'_, AppState>,
+    student_id: String,
+) -> Result<String> {
+    let cookie = drl_cookie(&state).await?;
+    let id = student_id.trim();
+    if id.is_empty() {
+        return Err(AppError::api("Thiếu MSSV sinh viên."));
+    }
+    state.services.drl_student_detail(&cookie, id).await
+}
+
+#[tauri::command]
+pub async fn drl_save_student(
+    state: tauri::State<'_, AppState>,
+    student_id: String,
+    scores: Value,
+) -> Result<Value> {
+    let cookie = drl_cookie(&state).await?;
+    let id = student_id.trim();
+    if id.is_empty() {
+        return Err(AppError::api("Thiếu MSSV sinh viên."));
+    }
+    let map = scores
+        .as_object()
+        .ok_or_else(|| AppError::api("Dữ liệu điểm không hợp lệ."))?;
+    state.services.drl_save(&cookie, id, map).await?;
+    Ok(json!({ "ok": true }))
+}
+
+/* ========================= Dịch vụ NLS & tiện ích ========================= */
+
+#[tauri::command]
+pub async fn nls_fetch(
+    state: tauri::State<'_, AppState>,
+    origin: String,
+    path: String,
+    method: Option<String>,
+    form: Option<Value>,
+) -> Result<Value> {
+    let method = method.unwrap_or_else(|| "GET".to_string());
+    state
+        .services
+        .nls_fetch(origin.trim(), &path, &method, form.as_ref())
+        .await
+}
+
+#[tauri::command]
+pub async fn open_external(url: String) -> Result<bool> {
+    services::open_url_external(&url)
+}
+
+#[tauri::command]
+pub async fn open_nls_window(app: AppHandle, path: Option<String>) -> Result<bool> {
+    services::open_nls_window(&app, path.as_deref())?;
+    Ok(true)
 }

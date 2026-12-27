@@ -82,6 +82,23 @@ impl Dkmh {
         let value: Value = serde_json::from_str(&text)
             .map_err(|_| AppError::api("Phản hồi từ cổng DKMH không phải JSON hợp lệ."))?;
 
+        // Khảo sát (zms) trả HTTP 200 kèm result=false/code 404 khi token hết hạn → coi như expired
+        // để guarded() tự refresh rồi thử lại một lần.
+        if value.get("result").and_then(Value::as_bool) == Some(false) {
+            let code = value.get("code").and_then(Value::as_i64).unwrap_or(0);
+            let message = value
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_lowercase();
+            let auth_like = ["đăng nhập", "dang nhap", "login", "expired", "unauthorized", "token"]
+                .iter()
+                .any(|needle| message.contains(needle));
+            if [400, 401, 403, 404].contains(&code) && auth_like {
+                return Err(AppError::expired());
+            }
+        }
+
         // Một số endpoint báo lỗi trong body với code != 200 dù HTTP 200.
         if let Some(code) = value.get("code").and_then(Value::as_i64) {
             if code != 200 && value.get("data").map(Value::is_null).unwrap_or(true) {
@@ -308,6 +325,69 @@ impl Dkmh {
         Req::Json {
             path: "dkmh/w-locdskqdkmhsinhvien".into(),
             body: json!({ "is_CVHT": false, "is_Clear": false }),
+        }
+    }
+
+    /// Ghi danh / huỷ ghi danh một nhóm tổ (chỉ gọi khi cổng đang mở).
+    pub fn register_section(id_to_hoc: &str, checked: bool) -> Req {
+        Req::Json {
+            path: "dkmh/w-xulydkmhsinhvien".into(),
+            body: json!({
+                "filter": { "id_to_hoc": id_to_hoc, "is_checked": checked, "sv_nganh": 1 }
+            }),
+        }
+    }
+
+    /* ---------------- Khảo sát giảng viên (zms) ---------------- */
+
+    pub fn survey_forms() -> Req {
+        Req::Json {
+            path: "zms/w-locdsformdanhgia".into(),
+            body: json!({
+                "filter": {
+                    "hoc_ky": 0,
+                    "is_english": false,
+                    "ma_form_danh_gia": null,
+                    "ten_form_danh_gia": null
+                },
+                "additional": {
+                    "paging": { "limit": 99999, "page": 1 },
+                    "ordering": [{ "name": null, "order_type": null }]
+                }
+            }),
+        }
+    }
+
+    pub fn survey_questions(id_form: &str, id_doi_tuong: &str) -> Req {
+        Req::Json {
+            path: "zms/w-locdscauhoidanhgia".into(),
+            body: json!({
+                "filter": {
+                    "is_english": true,
+                    "id_form_danh_gia": id_form,
+                    "id_ds_doi_tuong": id_doi_tuong,
+                    "id_ds_dap_vien": null
+                },
+                "additional": {
+                    "paging": { "limit": 99999, "page": 1 },
+                    "ordering": [{ "name": "", "order_type": 2 }]
+                }
+            }),
+        }
+    }
+
+    pub fn survey_submit(id_form: &str, id_doi_tuong: &str, answers: &Value) -> Req {
+        Req::Json {
+            path: "zms/w-luutraloidanhgia".into(),
+            body: json!({
+                "filter": {
+                    "is_tieng_anh": true,
+                    "id_form_danh_gia": id_form,
+                    "id_ds_doi_tuong": id_doi_tuong,
+                    "id_ds_dap_vien": null
+                },
+                "ds_tra_loi": answers
+            }),
         }
     }
 }

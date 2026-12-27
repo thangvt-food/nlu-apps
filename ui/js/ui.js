@@ -71,6 +71,9 @@ export function closeSheet() {
 }
 
 $("#sheet-backdrop")?.addEventListener("click", closeSheet);
+$("#sheet")?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-sheet-close]")) closeSheet();
+});
 
 /**
  * Modal dựng từ khai báo {title, desc, fields[], confirm, tone}.
@@ -147,6 +150,11 @@ export function dialog(config) {
             if (event.target === backdrop) finish(null);
         };
     });
+}
+
+/** Hộp thoại xác nhận gọn (không có field nhập liệu), trả về true/false. */
+export function confirmAction(config) {
+    return dialog({ fields: [], cancel: config.cancel || "Huỷ", ...config }).then(Boolean);
 }
 
 /** Gắn ripple Material kiểu Android cho mọi phần tử tương tác (một lần cho cả app). */

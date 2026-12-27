@@ -22,7 +22,9 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | **Thời khóa biểu** | Lưới tuần theo tiết + chế độ danh sách theo ngày, chọn học kỳ/tuần, chi tiết buổi học, xuất `.ics`. |
 | **Bảng điểm** | Điểm theo học kỳ, đầu điểm thành phần, ĐTB tích luỹ hệ 10/hệ 4, xếp loại. |
 | **Lịch thi** | Giữa kỳ / cuối kỳ, theo tháng, đếm ngược ngày thi, chi tiết phòng thi. |
-| **Đăng ký môn** | Cửa sổ đăng ký, thông tin sinh viên, môn đã ghi danh, tìm/lọc nhóm tổ theo sĩ số. |
+| **Đăng ký môn** | Cửa sổ đăng ký, thông tin sinh viên, môn đã ghi danh, tìm/lọc nhóm tổ theo sĩ số; **ghi danh / huỷ ghi danh** khi cổng mở (có xác nhận). |
+| **Đánh giá** | **Khảo sát giảng viên** (đợt khảo sát, bộ câu hỏi, tự điền điểm & nộp hàng loạt có xác nhận, xem trước) và **Điểm rèn luyện DRL** (đăng nhập riêng, cấp điểm nhanh, bảng điểm chi tiết + sửa điểm, chấm theo MSSV chia 7 nhóm). |
+| **Dịch vụ** | **NLS**: Việc làm, Đồ thất lạc, GPLX 2 bánh (native, công khai); Nhà trọ, Giấy xác nhận, Cập nhật thông tin, Lịch sử đăng ký mở trong cửa sổ NLS ngay trong app để giữ phiên Google. |
 
 | Thời khóa biểu | Bảng điểm |
 | --- | --- |
@@ -81,7 +83,7 @@ cargo tauri build        # kết quả trong src-tauri/target/release/bundle/
 
 | Phím | Tác dụng |
 | --- | --- |
-| `Alt+1` … `Alt+5` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn |
+| `Alt+1` … `Alt+7` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn / Đánh giá / Dịch vụ |
 | `Alt+D` | Bật/tắt chế độ dữ liệu mẫu |
 | `Alt+M` | Đổi Lưới / Danh sách trong Thời khóa biểu |
 | `Esc` | Đóng panel chi tiết |
@@ -115,10 +117,16 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-## Phạm vi bản demo
+## Phạm vi & lưu ý
 
-- Đăng ký môn hiện **chỉ tra cứu** (nhóm tổ, sĩ số, môn đã ghi danh); thao tác ghi
-  `w-xulydkmhsinhvien` chưa được mở để tránh gửi nhầm lên cổng đào tạo.
-- Quá trình build và kiểm thử demo dùng dữ liệu mẫu; chưa đăng nhập bằng tài khoản thật
-  nên đường đăng nhập/refresh với cổng DKMH cần được kiểm chứng thêm khi bạn đăng nhập.
+- Chế độ demo chỉ có dữ liệu mẫu cho các màn học vụ; **Đánh giá** và **Dịch vụ cần kết nối thật**.
+- Ghi danh/huỷ môn (DKMH), nộp khảo sát (zms), lưu điểm rèn luyện (DRL) là thao tác **ghi thật** lên
+  hệ thống của trường, luôn có hộp thoại xác nhận trước khi gửi.
+- DRL dùng tài khoản riêng của `dgrl.hcmuaf.edu.vn`; phiên DRL chỉ lưu trong bộ nhớ tạm.
+- "Chấm theo MSSV" chia lớp thành 7 nhóm cố định bằng hàm băm MSSV (không dùng danh sách
+  chấm viên cứng), MSSV của chính bạn luôn bị loại khỏi danh sách chấm.
+- NLS Online bảo vệ bằng Google OAuth, nên các mục cần phiên NLS mở trong cửa sổ NLS
+  ngay trong app (cookie do webview giữ); các mục công khai được port native.
+- Chưa port: gửi email nhắc nhở DRL (qua Google Apps Script) và thông báo kết quả khảo sát qua
+  Telegram bot (cần secret phía server) — có thể bổ sung sau nếu muốn.
 - NLU Hub là ứng dụng ngoài, không phải sản phẩm chính thức của nhà trường.

@@ -37,6 +37,28 @@ export const fetchRegistration = () => call("fetch_registration");
 export const exportIcs = (hocKy) => call("export_ics", { hocKy: hocKy ?? null });
 export const clearCache = () => call("clear_cache");
 
+/* Đăng ký môn (ghi) */
+export const registerSection = (idToHoc, checked) => call("register_section", { idToHoc, checked });
+
+/* Khảo sát giảng viên (zms) */
+export const surveyForms = () => call("survey_forms");
+export const surveyQuestions = (idForm, idDoiTuong) => call("survey_questions", { idForm, idDoiTuong });
+export const surveySubmit = (idForm, idDoiTuong, dsTraLoi) => call("survey_submit", { idForm, idDoiTuong, dsTraLoi });
+
+/* Điểm rèn luyện (DRL) */
+export const drlStatus = () => call("drl_status");
+export const drlLogin = (username, password) => call("drl_login", { username, password });
+export const drlLogout = () => call("drl_logout");
+export const drlClassList = () => call("drl_class_list");
+export const drlClassGrades = () => call("drl_class_grades");
+export const drlStudentDetail = (studentId) => call("drl_student_detail", { studentId });
+export const drlSaveStudent = (studentId, scores) => call("drl_save_student", { studentId, scores });
+
+/* Dịch vụ NLS & tiện ích */
+export const nlsFetch = (origin, path, method, form) => call("nls_fetch", { origin, path, method: method ?? "GET", form: form ?? null });
+export const openExternal = (url) => call("open_external", { url });
+export const openNlsWindow = (path) => call("open_nls_window", { path: path ?? null });
+
 /** Kho payload đã tải để các màn dùng lại, không gọi lại cổng DKMH mỗi lần chuyển trang. */
 export const data = {
     tkb: null,
