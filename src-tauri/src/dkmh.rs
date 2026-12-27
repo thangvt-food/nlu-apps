@@ -122,6 +122,8 @@ impl Dkmh {
             .header("referer", format!("{}/", self.base))
             .header("authorization", format!("Bearer {}", token.trim()))
             .header("content-type", "text/plain;charset=UTF-8")
+            // Hyper không tự thêm Content-Length cho body rỗng; cổng DKMH trả HTTP 411 nếu thiếu.
+            .header("content-length", "0")
             .body("")
             .send()
             .await

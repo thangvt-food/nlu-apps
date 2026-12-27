@@ -27,9 +27,8 @@ export default {
         const rows = (sections.ds_nhom_to || []).map((row) => normalize(row, nameByCode));
         const registered = (payload.registered?.ds_kqdkmh || []).map((item) => normalizeResult(item, nameByCode));
 
-        ctx.subtitle = sections.hoc_ky_dang_ky
-            ? `Học kỳ ${sections.hoc_ky_dang_ky} · ${rows.length} nhóm tổ`
-            : "";
+        const term = hocKyLabel(sections.hoc_ky_dang_ky);
+        ctx.subtitle = term ? `${term} · ${rows.length} nhóm tổ` : "";
 
         if (view.error && !rows.length && !registered.length) {
             return html`<div class="card"><div class="empty">
@@ -271,6 +270,13 @@ function mini(label, value) {
 }
 
 const truthy = (value) => value === true || value === 1 || value === "1" || value === "true";
+
+/** Cổng thật trả sẵn "Học kỳ 2 - Năm học ..."; dữ liệu cũ chỉ trả mã số. */
+const hocKyLabel = (value) => {
+    const text = String(value || "").trim();
+    if (!text) return "";
+    return /^\d+$/.test(text) ? `Học kỳ ${text}` : text;
+};
 
 const formatVnd = (value) =>
     new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.round(value)) + " ₫";

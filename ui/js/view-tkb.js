@@ -11,7 +11,7 @@ import {
 } from "./util.js";
 
 const SLOT_H = 46;
-const view = { week: 0, mode: "grid", hocKy: null, selected: null, loading: true, error: "", initialized: false };
+const view = { week: 0, mode: "grid", hocKy: null, selected: null, loading: true, error: "", key: null };
 
 export default {
     id: "tkb",
@@ -20,9 +20,14 @@ export default {
     title: "Thời khóa biểu",
     async render(ctx) {
         if (!ctx.session.demo && (view.loading || !data.tkb)) await load(ctx);
-        if (!view.initialized && data.tkb) {
-            view.week = currentWeekIndex();
-            view.initialized = true;
+        if (data.tkb) {
+            // Đổi học kỳ hoặc đổi giữa dữ liệu mẫu / dữ liệu thật thì nhảy về tuần hiện tại.
+            const key = `${payload().hoc_ky_da_chon ?? ""}|${payload().source || "live"}`;
+            if (view.key !== key) {
+                view.key = key;
+                view.week = currentWeekIndex();
+                view.selected = null;
+            }
         }
         return content(ctx);
     },
@@ -55,9 +60,7 @@ export default {
         root.onchange = (event) => {
             if (event.target.dataset.act === "term") {
                 view.hocKy = Number(event.target.value) || null;
-                view.week = 0;
                 view.loading = true;
-                view.initialized = false;
                 if (ctx.session.demo) {
                     data.tkb = sampleTkb(view.hocKy ?? undefined);
                 } else {

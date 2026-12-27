@@ -273,7 +273,7 @@ function registrationCard(sections, registered, regCredits, openReg, sectionCoun
             </div>
             ${sections.hoc_ky_dang_ky
                 ? html`<div class="muted" style="font-size:11.5px;margin-top:9px">
-                      Học kỳ ${sections.hoc_ky_dang_ky}${sections.dien_giai_enable_chung ? ` · ${sections.dien_giai_enable_chung}` : ""}
+                      ${hocKyLabel(sections.hoc_ky_dang_ky)}${sections.dien_giai_enable_chung ? ` · ${sections.dien_giai_enable_chung}` : ""}
                   </div>`
                 : ""}
         </div>
@@ -396,6 +396,13 @@ function byExamDate(a, b) {
 }
 
 const truthy = (value) => value === true || value === 1 || value === "1" || value === "true";
+
+/** Cổng thật trả sẵn "Học kỳ 2 - Năm học ..."; dữ liệu mẫu chỉ trả mã số. */
+const hocKyLabel = (value) => {
+    const text = String(value || "").trim();
+    if (!text) return "";
+    return /^\d+$/.test(text) ? `Học kỳ ${text}` : text;
+};
 
 function statCard(label, value, foot, tone = "") {
     return html`<div class="stat">
