@@ -203,7 +203,7 @@ function evaluationShell(ctx, body) {
 
 async function ensureSurvey(ctx) {
     const s = ev.survey;
-    if (s.loaded || s.loading) return;
+    if (s.loading || (s.loaded && !s.error)) return;
     s.loading = true;
     try {
         const res = await surveyForms();

@@ -137,7 +137,7 @@ function resetTab(tab) {
 }
 
 async function ensureAc(ctx) {
-    if (ac.tab === "tuition" && !ac.tuition.loaded && !ac.tuition.loading) {
+    if (ac.tab === "tuition" && needs(ac.tuition)) {
         ac.tuition.loading = true;
         try {
             ac.tuition.data = await tuitionSummary();
@@ -149,7 +149,7 @@ async function ensureAc(ctx) {
             ac.tuition.loading = false;
             ac.tuition.loaded = true;
         }
-    } else if (ac.tab === "ctdt" && !ac.ctdt.loaded && !ac.ctdt.loading) {
+    } else if (ac.tab === "ctdt" && needs(ac.ctdt)) {
         ac.ctdt.loading = true;
         try {
             ac.ctdt.data = await fetchCurriculum();
@@ -161,7 +161,7 @@ async function ensureAc(ctx) {
             ac.ctdt.loading = false;
             ac.ctdt.loaded = true;
         }
-    } else if (ac.tab === "prereq" && !ac.prereq.loaded && !ac.prereq.loading) {
+    } else if (ac.tab === "prereq" && needs(ac.prereq)) {
         ac.prereq.loading = true;
         try {
             ac.prereq.data = await fetchPrerequisites();
@@ -173,7 +173,7 @@ async function ensureAc(ctx) {
             ac.prereq.loading = false;
             ac.prereq.loaded = true;
         }
-    } else if (ac.tab === "notices" && !ac.notices.loaded && !ac.notices.loading) {
+    } else if (ac.tab === "notices" && needs(ac.notices)) {
         ac.notices.loading = true;
         try {
             ac.notices.data = await fetchNotices();
@@ -185,7 +185,7 @@ async function ensureAc(ctx) {
             ac.notices.loading = false;
             ac.notices.loaded = true;
         }
-    } else if (ac.tab === "profile" && !ac.profile.loaded && !ac.profile.loading) {
+    } else if (ac.tab === "profile" && needs(ac.profile)) {
         ac.profile.loading = true;
         try {
             ac.profile.dash = data.dashboard || (await studentDashboard());
@@ -205,7 +205,7 @@ async function ensureAc(ctx) {
             ac.profile.loading = false;
             ac.profile.loaded = true;
         }
-    } else if (ac.tab === "feedback" && !ac.feedback.loaded && !ac.feedback.loading) {
+    } else if (ac.tab === "feedback" && needs(ac.feedback)) {
         ac.feedback.loading = true;
         try {
             const [listRes, catRes] = await Promise.allSettled([feedbackList(), feedbackCategories()]);
@@ -222,6 +222,7 @@ async function ensureAc(ctx) {
 }
 
 const isAuth = (error) => error?.code === "no_session" || error?.code === "expired";
+const needs = (state) => !state.loading && (!state.loaded || Boolean(state.error));
 
 function bodyFor(ctx) {
     if (ac.tab === "tuition") return tuitionBody();
