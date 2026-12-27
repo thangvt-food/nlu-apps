@@ -4,7 +4,7 @@
    ========================================================================== */
 import { appStatus, data, forgetAll, hasBridge, login, logout } from "./api.js";
 import { sampleExams, sampleGrades, sampleRegistration, sampleStatus, sampleTkb } from "./sample.js";
-import { closeSheet, dialog, toast } from "./ui.js";
+import { closeSheet, dialog, openSheet, toast } from "./ui.js";
 import { $, $$, html, icon, initials, render, safe } from "./util.js";
 import home from "./view-home.js";
 import tkb from "./view-tkb.js";
@@ -66,6 +66,7 @@ async function init() {
 function bindShell() {
     $("#nav").onclick = handleShellAction;
     $("#view-actions").onclick = handleShellAction;
+    $("#keyhints").onclick = handleShellAction;
     const foot = $("#side-foot");
     foot.onclick = handleShellAction;
     foot.onchange = (event) => {
@@ -79,6 +80,11 @@ function bindShell() {
         if (event.key === "Escape") {
             const sheet = $("#sheet");
             if (sheet && !sheet.hidden) closeSheet();
+            return;
+        }
+        if (event.key === "F1" && !state.loginOpen) {
+            event.preventDefault();
+            openHelp();
             return;
         }
         if (event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -110,7 +116,39 @@ function handleShellAction(event) {
         doLogout();
     } else if (act === "exit-demo") {
         exitDemo();
+    } else if (act === "help") {
+        openHelp();
     }
+}
+
+/** Bảng phím tắt kiểu cheatsheet (SUPER+/) của Hyprland. */
+function openHelp() {
+    const rows = [
+        [["Alt", "1"], "Tổng quan"],
+        [["Alt", "2"], "Thời khóa biểu"],
+        [["Alt", "3"], "Bảng điểm"],
+        [["Alt", "4"], "Lịch thi"],
+        [["Alt", "5"], "Đăng ký môn"],
+        [["Alt", "D"], "Bật / tắt dữ liệu mẫu"],
+        [["Esc"], "Đóng panel chi tiết"],
+        [["Tab"], "Di chuyển giữa các điều khiển"],
+        [["Enter"], "Mở buổi học đang focus trong Thời khóa biểu"],
+    ];
+    openSheet(
+        "Phím tắt",
+        "Điều hướng kiểu Hyprland — không cần chuột",
+        html`<div class="help-grid">
+                ${rows.map(
+                    ([keys, desc]) => html`<div class="help-row">
+                        <span class="help-keys">${keys.map((key) => html`<kbd>${key}</kbd>`)}</span>
+                        <span>${desc}</span>
+                    </div>`,
+                )}
+            </div>
+            <div class="banner" style="margin-top:12px">
+                ${icon("info", 15)}Mẹo: trong Thời khóa biểu, dùng Tab để focus từng ô môn học rồi nhấn Enter để xem chi tiết.
+            </div>`,
+    );
 }
 
 /* -------------------------------- Điều hướng -------------------------------- */
@@ -169,15 +207,17 @@ async function navigate(id) {
 
 /* --------------------------------- Sidebar --------------------------------- */
 
+const workspace = (n) => html`<span class="ws" aria-hidden="true">${n}</span>`;
+
 function renderNav() {
     render($("#nav"), html`
         <button class="nav-item" data-nav="${home.id}" data-act="nav" title="${home.title} (Alt+1)">
-            ${icon(home.icon, 17)}<span>${home.label}</span>
+            ${workspace(1)}${icon(home.icon, 17)}<span>${home.label}</span>
         </button>
         <div class="nav-label">Học vụ</div>
         ${ACADEMIC.map(
             (view, index) => html`<button class="nav-item" data-nav="${view.id}" data-act="nav" title="${view.title} (Alt+${index + 2})">
-                ${icon(view.icon, 17)}<span>${view.label}</span>
+                ${workspace(index + 2)}${icon(view.icon, 17)}<span>${view.label}</span>
                 ${state.demo ? html`<span class="tag">mẫu</span>` : ""}
             </button>`,
         )}

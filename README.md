@@ -7,6 +7,10 @@ Thay thế bản web Next.js cũ bằng một app native: toàn bộ kết nối
 và xuất lịch nằm trong nhân Rust; giao diện là HTML/CSS/JS thuần nhúng trong binary, **không
 cần Node/npm khi build**.
 
+Giao diện lấy cảm hứng từ triết lý Hyprland: nền tối, viền nhấn gradient cyan → green,
+bo góc + lớp kính mờ, chuyển động mượt và ưu tiên bàn phím (số "workspace" 1–5 trên nav,
+`Alt+1…5` chuyển mục, `F1` mở bảng phím tắt kiểu cheatsheet).
+
 ![Tổng quan](docs/screenshots/home.png)
 
 ## Tính năng
@@ -80,6 +84,8 @@ cargo tauri build        # kết quả trong src-tauri/target/release/bundle/
 | `Alt+1` … `Alt+5` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn |
 | `Alt+D` | Bật/tắt chế độ dữ liệu mẫu |
 | `Esc` | Đóng panel chi tiết |
+| `F1` | Mở bảng phím tắt (cheatsheet) |
+| `Tab` / `Enter` | Focus các ô môn học trong TKB và mở chi tiết bằng bàn phím |
 
 ## Chế độ dữ liệu mẫu
 
