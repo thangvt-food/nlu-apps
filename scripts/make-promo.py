@@ -557,7 +557,7 @@ def draw_active_callouts(frame, callouts, t, cam_lookup, tg, cut=None):
 
 # ----------------------------- CAPTIONS -----------------------------------
 
-BRAND_HL = {"nlu", "hub", "rust", "tauri", "windows", "macos", "linux", "github", "google", "calendar", "native", "offline", "ic", "ics"}
+BRAND_HL = {"nlu", "hub", "rust", "tauri", "windows", "macos", "linux", "github", "google", "calendar", "native", "offline", "ic", "ics", "nls", "online", "mac", "os"}
 
 
 def caption_color(word):
@@ -791,7 +791,7 @@ def scene_reveal(frame, sc, t, tg):
         d.text((W / 2, 612 + int(14 * (1 - ease))), "Ứng dụng desktop cho sinh viên Đại học Nông Lâm TP.HCM",
                font=F(F_M, 35), fill=TEXT2 + (int(240 * clamp(age / 0.25)),), anchor="mm")
 
-    chips = [("Gọn.", LAV_SOFT, LAV_CONT, tGon), ("Nhanh.", ON_PINK, PINK_CONT, tNhanh), ("Mượt như native.", OK, OK_BG, tMuot)]
+    chips = [("Gọn.", LAV_SOFT, LAV_CONT, tGon), ("Nhanh.", ON_PINK, PINK_CONT, tNhanh), ("Mượt như ứng dụng gốc.", OK, OK_BG, tMuot)]
     spr = [pill_sprite(lbl, fg, bg, size=33, fpath=F_B, pad_x=36, pad_y=16, dot=fg) for lbl, fg, bg, _ in chips]
     gap = 18
     total_w = sum(s.width for s in spr) + gap * (len(spr) - 1)
@@ -837,7 +837,7 @@ def scene_tkb(frame, sc, t, tg):
     t1 = LT(sc, "lưới tuần", default_pos=0.12)
     t2 = LT(sc, "chuyển tuần", default_pos=0.30)
     t3 = LT(sc, "tự cuộn", default_pos=0.46)
-    t4 = LT(sc, "xuất file", default_pos=0.68)
+    t4 = LT_ANY(sc, ["xuất tệp", "xuất file"], default_pos=0.68)
     t5 = LT_ANY(sc, ["google calendar", "google"], default_pos=0.84)
     keys = cam_keys((1.07, 0.5, 0.5), [
         (t1, 1.30, 0.50, 0.55), (t2, 1.58, 0.38, 0.17), (t3, 1.72, 0.55, 0.17), (t4, 1.70, 0.86, 0.17),
@@ -1064,7 +1064,7 @@ def scene_services(frame, sc, t, tg):
     tDTL = LT(sc, "đồ thất lạc", default_pos=0.28)
     tGPLX = LT_ANY(sc, ["giấy phép lái xe", "lái xe"], default_pos=0.42)
     tNLS = LT_ANY(sc, ["nls online", "nls", "online"], default_pos=0.60)
-    tLink = LT(sc, "đường link", default_pos=0.88)
+    tLink = LT_ANY(sc, ["đường dẫn", "đường link"], default_pos=0.88)
     keys = cam_keys((1.07, 0.5, 0.5), [
         (tVL, 1.48, 0.185, 0.60), (tNT, 1.48, 0.185, 0.34), (tDTL, 1.48, 0.415, 0.60),
         (tGPLX, 1.48, 0.642, 0.60), (tNLS, 1.46, 0.42, 0.20), (tLink, 1.10, 0.50, 0.50),
@@ -1166,7 +1166,7 @@ def scene_tech(frame, sc, t, tg):
 def scene_cta(frame, sc, t, tg):
     tTag = LT_ANY(sc, ["học kỳ của bạn", "học kỳ"], default_pos=0.16)
     tURL = LT_ANY(sc, ["tải ngay", "github"], default_pos=0.34)
-    tLink = LT(sc, "link", default_pos=0.46)
+    tLink = LT_ANY(sc, ["đường dẫn", "link"], default_pos=0.46)
     tStar = LT(sc, "ngôi sao", default_pos=0.68)
     d = ImageDraw.Draw(frame, "RGBA")
 

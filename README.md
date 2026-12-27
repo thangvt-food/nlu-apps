@@ -45,15 +45,15 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 
 [![NLU Hub — video giới thiệu](docs/promo/poster.png)](docs/promo/nlu-hub-promo-1080p.mp4)
 
-Video ~84 giây (1920×1080, 30fps, H.264 + AAC) có **lời thoại tiếng Việt, phụ đề khớp
-từng từ, nhạc nền và hiệu ứng âm thanh**; dựng hoàn toàn bằng Python (PIL + numpy) +
+Video ~88 giây (1920×1080, 30fps, H.264 + AAC) có **lời thoại tiếng Việt (song ngữ cho
+tên riêng/công nghệ), phụ đề khớp từng từ, nhạc nền và hiệu ứng âm thanh**; dựng hoàn toàn bằng Python (PIL + numpy) +
 `ffmpeg`, không dùng template/CapCut.
 
 - Ảnh sản phẩm chuẩn hoá (9 màn, 1680×1050): `docs/promo/shots/` — vẽ bởi
   `scripts/make-shots.py`, không còn banner demo.
 - Kịch bản & storyboard: [`docs/promo/script.md`](docs/promo/script.md).
 - Lời thoại + mốc từng từ: `docs/promo/voice/` (`timing.json` + mp3), sinh bởi
-  `scripts/make-voice-gtts.py` (gTTS dự phòng, đã cắt khoảng lặng + EQ + nén) hoặc
+  `scripts/make-voice-gtts.py` (gTTS song ngữ vi + en, đã cắt khoảng lặng, cân RMS, EQ + nén) hoặc
   `scripts/make-voice.py` (Edge TTS neural `vi-VN-HoaiMyNeural` khi service không chặn).
 - Dựng video: `scripts/make-promo.py` — camera pan/zoom bám callout, chuyển cảnh, dialog
   xác nhận, kinetic type, nhạc synth 112 BPM tự mix + ducking theo giọng nói.

@@ -23,7 +23,7 @@ RATE = "+14%"
 PITCH = "+0Hz"
 
 # key: lời thoại từng cảnh (giữ đúng thứ tự video)
-from promo_lines import LINES
+from promo_lines import LINES, plain
 
 
 async def synth(key, text):
@@ -64,7 +64,8 @@ async def main():
     if timing.get("voice") != VOICE:
         timing = {"voice": VOICE, "rate": RATE, "lines": {}}
     only = set(sys.argv[1:])
-    for key, text in LINES:
+    for key, raw_text in LINES:
+        text = plain(raw_text)
         mp3 = os.path.join(OUT, f"{key}.mp3")
         if only and key not in only:
             continue
