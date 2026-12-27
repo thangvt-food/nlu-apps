@@ -87,6 +87,14 @@ function bindShell() {
                 else enableDemo();
                 return;
             }
+            if (event.code === "KeyM" && state.active === "tkb") {
+                event.preventDefault();
+                const other = [...document.querySelectorAll("#content [data-act='mode']")].find(
+                    (button) => button.dataset.active !== "1",
+                );
+                other?.click();
+                return;
+            }
             const digit = /^Digit([1-5])$/.exec(event.code || "");
             if (digit) {
                 event.preventDefault();
@@ -126,6 +134,7 @@ function openHelp() {
         [["Alt", "4"], "Lịch thi"],
         [["Alt", "5"], "Đăng ký môn"],
         [["Alt", "D"], "Bật / tắt dữ liệu mẫu"],
+        [["Alt", "M"], "Đổi Lưới / Danh sách trong Thời khóa biểu"],
         [["Esc"], "Đóng panel chi tiết"],
         [["Tab"], "Di chuyển giữa các điều khiển"],
         [["Enter"], "Mở buổi học đang focus trong Thời khóa biểu"],

@@ -83,6 +83,7 @@ cargo tauri build        # kết quả trong src-tauri/target/release/bundle/
 | --- | --- |
 | `Alt+1` … `Alt+5` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn |
 | `Alt+D` | Bật/tắt chế độ dữ liệu mẫu |
+| `Alt+M` | Đổi Lưới / Danh sách trong Thời khóa biểu |
 | `Esc` | Đóng panel chi tiết |
 | `F1` | Mở bảng phím tắt (cheatsheet) |
 | `Tab` / `Enter` | Focus các ô môn học trong TKB và mở chi tiết bằng bàn phím |
