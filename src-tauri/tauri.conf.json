@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "NLU Hub",
+  "version": "0.1.0",
+  "identifier": "vn.hcmuaf.nluhub",
+  "build": {
+    "frontendDist": "../ui",
+    "beforeDevCommand": "",
+    "beforeBuildCommand": ""
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "NLU Hub — Đại học Nông Lâm TP.HCM",
+        "width": 1180,
+        "height": 720,
+        "minWidth": 880,
+        "minHeight": 580,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "NLU Apps",
+    "category": "Education",
+    "shortDescription": "Tra cứu thời khóa biểu và dịch vụ sinh viên NLU",
+    "longDescription": "Ứng dụng desktop tổng hợp thời khóa biểu, bảng điểm, lịch thi, đăng ký môn học và dịch vụ sinh viên của Đại học Nông Lâm TP.HCM.",
+    "copyright": "© NLU Apps",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
