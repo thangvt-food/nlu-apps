@@ -1241,7 +1241,7 @@ select:focus-visible,
     border-radius: var(--r-md);
     box-shadow: var(--shadow-1);
     overflow: auto;
-    max-height: calc(100vh - var(--topbar-h) - 162px);
+    height: calc(100vh - var(--topbar-h) - 90px);
     position: relative;
 }
 
@@ -1443,6 +1443,30 @@ select:focus-visible,
     height: 8px;
     border-radius: 50%;
     background: var(--md-error);
+}
+
+
+/* Agenda: lưới 2 cột lấp đầy chiều cao còn lại, tuần lẻ thì card cuối trải full */
+.agenda {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    grid-auto-rows: minmax(min-content, 1fr);
+    align-content: stretch;
+    min-height: calc(100vh - var(--topbar-h) - 90px);
+}
+
+.agenda > .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 720px) {
+    .agenda {
+        grid-template-columns: 1fr;
+    }
+    .agenda > .card:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
 }
 
 /* ============================== Bảng điểm / lịch thi ============================== */
@@ -2000,6 +2024,57 @@ kbd {
     animation-name: m3-update;
     animation-duration: 200ms;
     animation-delay: calc(var(--i, 0) * 16ms);
+}
+
+.content[data-transition="none"] > * {
+    animation: none;
+}
+
+/* Đổi tuần: nội dung trượt theo hướng next/prev như pager của Android */
+.tkb-wrap[data-slide="next"] > .tkb-grid,
+.agenda[data-slide="next"] {
+    animation: week-next 340ms var(--ease-out) both;
+}
+
+.tkb-wrap[data-slide="prev"] > .tkb-grid,
+.agenda[data-slide="prev"] {
+    animation: week-prev 340ms var(--ease-out) both;
+}
+
+.week-label[data-slide="next"] {
+    animation: week-label-next 320ms var(--ease-out) both;
+}
+
+.week-label[data-slide="prev"] {
+    animation: week-label-prev 320ms var(--ease-out) both;
+}
+
+@keyframes week-next {
+    from {
+        opacity: 0;
+        transform: translateX(42px);
+    }
+}
+
+@keyframes week-prev {
+    from {
+        opacity: 0;
+        transform: translateX(-42px);
+    }
+}
+
+@keyframes week-label-next {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+}
+
+@keyframes week-label-prev {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
 }
 
 /* ============================== Skeleton / scroll ============================== */

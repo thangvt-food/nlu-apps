@@ -149,7 +149,7 @@ function openHelp() {
 
 /* -------------------------------- Điều hướng -------------------------------- */
 
-async function navigate(id) {
+async function navigate(id, opts = {}) {
     const view = VIEWS[id] || home;
     const switching = state.active !== view.id;
     const prevIndex = ORDER.indexOf(state.active);
@@ -168,7 +168,8 @@ async function navigate(id) {
 
     const content = $("#content");
     content.onclick = content.onchange = content.oninput = content.onkeydown = null;
-    content.dataset.transition = switching ? "view" : "update";
+    const transition = opts && typeof opts === "object" && opts.transition ? opts.transition : switching ? "view" : "update";
+    content.dataset.transition = transition;
     content.dataset.dir = direction;
     if (switching) content.scrollTop = 0;
     render(content, html`<div class="loading-strip"><span></span><span></span><span></span></div>`);
@@ -180,7 +181,7 @@ async function navigate(id) {
         openLogin,
         enableDemo,
         go: (target) => navigate(target),
-        reload: () => navigate(state.active),
+        reload: (arg) => navigate(state.active, arg && typeof arg === "object" ? arg : {}),
     };
 
     try {

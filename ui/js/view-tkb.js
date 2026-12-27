@@ -11,7 +11,7 @@ import {
 } from "./util.js";
 
 const SLOT_H = 46;
-const view = { week: 0, mode: "grid", hocKy: null, selected: null, loading: true, error: "", key: null };
+const view = { week: 0, mode: "grid", hocKy: null, selected: null, loading: true, error: "", key: null, slide: null, stripScroll: null };
 
 export default {
     id: "tkb",
@@ -27,12 +27,16 @@ export default {
                 view.key = key;
                 view.week = currentWeekIndex();
                 view.selected = null;
+                view.stripScroll = null;
             }
         }
-        return content(ctx);
+        const slide = view.slide;
+        view.slide = null;
+        return content(ctx, slide);
     },
     wire(ctx) {
         const root = ctx.content;
+        revealWeekStrip(root);
         root.onclick = (event) => {
             const target = event.target.closest("[data-act]");
             if (!target) return;
@@ -98,13 +102,52 @@ function payload() {
 function setWeek(index, ctx) {
     const weeks = payload().data?.ds_tuan_tkb || [];
     if (!weeks.length) return;
-    view.week = Math.min(Math.max(index, 0), weeks.length - 1);
+    const next = Math.min(Math.max(index, 0), weeks.length - 1);
+    if (next === view.week) return;
+    const strip = $(".week-strip");
+    view.stripScroll = strip ? strip.scrollLeft : null;
+    view.slide = next > view.week ? "next" : "prev";
+    view.week = next;
     view.selected = null;
-    ctx.reload();
-    requestAnimationFrame(() => {
-        const active = $("[data-week-active]");
-        active?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    });
+    ctx.reload({ transition: "none" });
+}
+
+/** Giữ vị trí cuộn của dải tuần và tự cuộn để tuần đang chọn luôn lộ ra. */
+function revealWeekStrip(root) {
+    const strip = root.querySelector(".week-strip");
+    if (!strip) return;
+    if (view.stripScroll != null) {
+        strip.scrollLeft = view.stripScroll;
+        view.stripScroll = null;
+    }
+    const active = strip.querySelector(".wk.on");
+    if (!active) return;
+    const box = strip.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.left >= box.left - 1 && item.right <= box.right + 1) return;
+    const target = strip.scrollLeft + (item.left - box.left) - (box.width - item.width) / 2;
+    smoothScrollLeft(strip, Math.max(0, target));
+}
+
+function smoothScrollLeft(el, target) {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        el.scrollLeft = target;
+        return;
+    }
+    const start = el.scrollLeft;
+    const delta = target - start;
+    if (Math.abs(delta) < 1) return;
+    const run = (el._scrollRun = (el._scrollRun || 0) + 1);
+    const t0 = performance.now();
+    const duration = 260;
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (now) => {
+        if (el._scrollRun !== run) return;
+        const p = Math.min(1, (now - t0) / duration);
+        el.scrollLeft = start + delta * ease(p);
+        if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
 }
 
 function currentWeekIndex() {
@@ -134,7 +177,7 @@ function findClass(id) {
 
 const classKey = (item, index) => `${item.id_tkb || "c"}-${index}`;
 
-function content(ctx) {
+function content(ctx, slide) {
     const body = payload().data;
     const terms = payload().ds_hoc_ky || [];
     const weeks = body?.ds_tuan_tkb || [];
@@ -163,11 +206,11 @@ function content(ctx) {
                   Đang xem bản lưu ${payload().cached_at_label ? html`lúc ${payload().cached_at_label}` : ""} — ${payload().stale_message}
               </div>`
             : ""}
-        ${toolbar(active, weeks, terms, ctx)}
-        ${view.mode === "grid" ? grid(active, classes, slots) : agenda(active, classes)}`;
+        ${toolbar(active, weeks, terms, ctx, slide)}
+        ${view.mode === "grid" ? grid(active, classes, slots, slide) : agenda(active, classes, slide)}`;
 }
 
-function toolbar(active, weeks, terms, ctx) {
+function toolbar(active, weeks, terms, ctx, slide) {
     const selectedTerm = payload().hoc_ky_da_chon;
     const termOptions = terms.length
         ? terms
@@ -187,7 +230,7 @@ function toolbar(active, weeks, terms, ctx) {
             : ""}
         <div class="week-nav">
             <button class="btn btn-icon btn-quiet" data-act="prev" title="Tuần trước">${icon("chevronL", 16)}</button>
-            <div class="week-label">
+            <div class="week-label" data-slide="${slide || ""}">
                 <b>Tuần ${active.tuan_hoc_ky ?? view.week + 1}</b>
                 <span class="muted num">${range}</span>
             </div>
@@ -223,7 +266,7 @@ function activeWeekRange(week) {
     return `${start.getDate()}/${start.getMonth() + 1} – ${end.getDate()}/${end.getMonth() + 1}`;
 }
 
-function grid(week, classes, slots) {
+function grid(week, classes, slots, slide) {
     const monday = parseVn(week.ngay_bat_dau) || startOfWeek(new Date());
     const today = dayNumber(new Date());
     const inThisWeek = isCurrentWeek(week);
@@ -251,7 +294,7 @@ function grid(week, classes, slots) {
         </div>`;
     });
 
-    return html`<div class="tkb-wrap">
+    return html`<div class="tkb-wrap" data-slide="${slide || ""}">
         <div class="tkb-grid" style="--slot-h:${SLOT_H}px">
             <div class="tkb-corner">${icon("clock", 13)}</div>
             ${DAY_LABELS.slice(1).map((label, i) => {
@@ -329,7 +372,7 @@ function isCurrentWeek(week) {
     return now >= start && now <= end;
 }
 
-function agenda(week, classes) {
+function agenda(week, classes, slide) {
     const monday = parseVn(week.ngay_bat_dau) || startOfWeek(new Date());
     const byDay = new Map();
     for (const entry of classes) {
@@ -345,7 +388,7 @@ function agenda(week, classes) {
         .map(([day, items]) => {
             items.sort((a, b) => Number(a.item.tiet_bat_dau) - Number(b.item.tiet_bat_dau));
             const date = addDays(monday, day - 2);
-            return html`<div class="card" style="margin-bottom:10px">
+            return html`<div class="card">
                 <div class="card-head">
                     ${icon("calendar", 15)}
                     <h3>${DAY_LABELS[day - 1]}</h3>
@@ -359,7 +402,12 @@ function agenda(week, classes) {
             </div>`;
         });
 
-    return groups.length ? html`${groups}` : html`<div class="card"><div class="empty">${icon("check", 24)}<h4>Tuần này không có tiết học</h4></div></div>`;
+    if (!groups.length) {
+        return html`<div class="agenda" data-slide="${slide || ""}">
+            <div class="card"><div class="empty">${icon("check", 24)}<h4>Tuần này không có tiết học</h4></div></div>
+        </div>`;
+    }
+    return html`<div class="agenda" data-slide="${slide || ""}">${groups}</div>`;
 }
 
 function agendaRow(item, key) {
