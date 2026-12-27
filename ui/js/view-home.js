@@ -293,25 +293,30 @@ function dashboardCard(dash) {
     const sum = dash.tong_hop || {};
     const fee = dash.hoc_phi || {};
     const debt = Number(fee.con_no || 0);
-    const credits = sum.tong_tc_ctdt
-        ? `${sum.so_tc_tich_luy || 0} / ${sum.tong_tc_ctdt} TC`
-        : sum.so_tc_tich_luy
-          ? `${sum.so_tc_tich_luy} TC`
-          : "--";
+    const latestGrades = data.grades?.ds_diem_hocky?.[0];
+    const earned = Number(latestGrades?.so_tin_chi_dat_tich_luy || sum.so_tc_tich_luy || 0);
+    const totalTc = Number(sum.tong_tc_ctdt || 0);
+    const credits = totalTc ? `${earned} / ${totalTc} TC` : earned ? `${earned} TC` : "--";
     const drl = sum.diem_ren_luyen
         ? `${sum.diem_ren_luyen}${sum.xep_loai_ren_luyen ? ` · ${sum.xep_loai_ren_luyen}` : ""}`
         : "--";
+    const termCode = Number(sum.nhhk_hien_tai) > 0 ? sum.nhhk_hien_tai : Number(sum.nhhk_ra_ke_hoach) > 0 ? sum.nhhk_ra_ke_hoach : "";
+    const termName =
+        (data.tkb?.ds_hoc_ky || []).find((item) => String(item.hoc_ky) === String(termCode))?.ten_hoc_ky ||
+        (termCode ? `Học kỳ ${termCode}` : "--");
+    const warnRaw = info.hoc_vu_canh_bao;
+    const warn = !warnRaw || /^(false|none|null|0)$/i.test(String(warnRaw).trim()) ? "Không" : String(warnRaw);
     return html`<div class="card">
         <div class="card-head">${icon("cap", 15)}<h3>Học vụ & học phí</h3>
             <span class="right chip ${debt > 0 ? "chip-warn" : "chip-ok"}">${debt > 0 ? `Còn nợ ${formatVnd(debt)}` : "Đã đóng học phí"}</span>
         </div>
         <div class="card-body">
             <div class="kv">
-                <dt>Học kỳ chính thức</dt><dd>${sum.nhhk_hien_tai || "--"}</dd>
+                <dt>Học kỳ chính thức</dt><dd>${termName}</dd>
                 <dt>Tín chỉ tích luỹ</dt><dd class="num">${credits}</dd>
                 <dt>Điểm rèn luyện</dt><dd>${drl}</dd>
                 <dt>Cố vấn học tập</dt><dd>${info.co_van_hoc_tap || "--"}</dd>
-                <dt>Cảnh báo học vụ</dt><dd>${info.hoc_vu_canh_bao || "Không"}</dd>
+                <dt>Cảnh báo học vụ</dt><dd>${warn}</dd>
             </div>
         </div>
         <div class="card-foot">

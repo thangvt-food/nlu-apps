@@ -463,6 +463,12 @@ function profileBody() {
     const info = dash.thong_tin || {};
     const sum = dash.tong_hop || {};
     const addr = p.address || {};
+    const latestGrades = data.grades?.ds_diem_hocky?.[0];
+    const earned = Number(latestGrades?.so_tin_chi_dat_tich_luy || sum.so_tc_tich_luy || 0);
+    const totalTc = Number(sum.tong_tc_ctdt || 0);
+    const termCode = Number(sum.nhhk_hien_tai) > 0 ? sum.nhhk_hien_tai : Number(info.hk_chinh_thu) > 0 ? info.hk_chinh_thu : "";
+    const warnRaw = info.hoc_vu_canh_bao;
+    const warn = !warnRaw || /^(false|none|null|0)$/i.test(String(warnRaw).trim()) ? "Không" : String(warnRaw);
     return html`
         <div class="grid grid-2">
             <div class="card">
@@ -490,11 +496,11 @@ function profileBody() {
                     <div class="card-head">${icon("cap", 15)}<h3>Học vụ</h3></div>
                     <div class="card-body">
                         <div class="kv">
-                            <dt>Học kỳ chính thức</dt><dd>${sum.nhhk_hien_tai || info.hk_chinh_thu || "--"}</dd>
+                            <dt>Học kỳ chính thức</dt><dd>${termCode ? `Học kỳ ${termCode}` : "--"}</dd>
                             <dt>Số năm / học kỳ</dt><dd class="num">${info.so_nam || "--"} năm · ${info.so_hk_chinh || "--"} HK</dd>
-                            <dt>Tín chỉ tích luỹ</dt><dd class="num">${sum.tong_tc_ctdt ? `${sum.so_tc_tich_luy || 0}/${sum.tong_tc_ctdt} TC` : `${sum.so_tc_tich_luy || "--"} TC`}</dd>
+                            <dt>Tín chỉ tích luỹ</dt><dd class="num">${totalTc ? `${earned}/${totalTc} TC` : earned ? `${earned} TC` : "--"}</dd>
                             <dt>Điểm rèn luyện</dt><dd>${sum.diem_ren_luyen ? `${sum.diem_ren_luyen}${sum.xep_loai_ren_luyen ? ` · ${sum.xep_loai_ren_luyen}` : ""}` : "--"}</dd>
-                            <dt>Cảnh báo học vụ</dt><dd>${info.hoc_vu_canh_bao || "Không"}</dd>
+                            <dt>Cảnh báo học vụ</dt><dd>${warn}</dd>
                             <dt>Tình trạng</dt><dd>${info.hien_dien || "--"}</dd>
                             <dt>Cố vấn học tập</dt><dd>${info.co_van_hoc_tap || "--"}</dd>
                             <dt>Email cố vấn</dt><dd>${info.email_co_van || "--"}</dd>
