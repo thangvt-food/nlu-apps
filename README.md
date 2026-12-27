@@ -25,6 +25,7 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | **Đăng ký môn** | Cửa sổ đăng ký, thông tin sinh viên, môn đã ghi danh, tìm/lọc nhóm tổ theo sĩ số; **ghi danh / huỷ ghi danh** khi cổng mở (có xác nhận). |
 | **Đánh giá** | **Khảo sát giảng viên** (đợt khảo sát, bộ câu hỏi, tự điền điểm & nộp hàng loạt có xác nhận, xem trước) và **Điểm rèn luyện DRL** (đăng nhập riêng, cấp điểm nhanh, bảng điểm chi tiết + sửa điểm, chấm theo MSSV chia 7 nhóm). |
 | **Dịch vụ** | **NLS**: Việc làm, Đồ thất lạc, GPLX 2 bánh (native, công khai); Nhà trọ, Giấy xác nhận, Cập nhật thông tin, Lịch sử đăng ký mở trong cửa sổ NLS ngay trong app để giữ phiên Google. |
+| **Học vụ** | Port từ cổng DKMH chính thức: **Học phí** (tổng hợp + chi tiết từng kỳ), **CTĐT** (môn theo học kỳ, đã đạt/đang học), **Môn tiên quyết**, **Thông báo**, **Lý lịch** (kèm địa chỉ), **Góp ý kiến** (xem + gửi). Tổng quan cũng có thẻ tín chỉ tích luỹ/tổng CTĐT, ĐRL, học phí còn nợ, cố vấn học tập, cảnh báo học vụ. |
 
 | Thời khóa biểu | Bảng điểm |
 | --- | --- |
@@ -83,7 +84,7 @@ cargo tauri build        # kết quả trong src-tauri/target/release/bundle/
 
 | Phím | Tác dụng |
 | --- | --- |
-| `Alt+1` … `Alt+7` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn / Đánh giá / Dịch vụ |
+| `Alt+1` … `Alt+8` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn / Đánh giá / Dịch vụ / Học vụ |
 | `Alt+D` | Bật/tắt chế độ dữ liệu mẫu |
 | `Alt+M` | Đổi Lưới / Danh sách trong Thời khóa biểu |
 | `Esc` | Đóng panel chi tiết |
@@ -128,5 +129,7 @@ git push origin v0.1.0
 - NLS Online bảo vệ bằng Google OAuth, nên các mục cần phiên NLS mở trong cửa sổ NLS
   ngay trong app (cookie do webview giữ); các mục công khai được port native.
 - Chưa port: gửi email nhắc nhở DRL (qua Google Apps Script) và thông báo kết quả khảo sát qua
-  Telegram bot (cần secret phía server) — có thể bổ sung sau nếu muốn.
+  Telegram bot (cần secret phía server); cập nhật lý lịch/địa chỉ mới và đóng học phí online
+  (mở cổng DKMH khi cần thanh toán); Hoá đơn điện tử & Chuẩn đầu ra CTĐT chưa có API trả dữ liệu
+  ổn định cho tài khoản sinh viên.
 - NLU Hub là ứng dụng ngoài, không phải sản phẩm chính thức của nhà trường.

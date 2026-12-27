@@ -38,7 +38,17 @@ pub fn run() {
             commands::drl_save_student,
             commands::nls_fetch,
             commands::open_external,
-            commands::open_nls_window
+            commands::open_nls_window,
+            commands::student_dashboard,
+            commands::notices,
+            commands::tuition_summary,
+            commands::tuition_detail,
+            commands::curriculum,
+            commands::prerequisites,
+            commands::address_info,
+            commands::feedback_list,
+            commands::feedback_categories,
+            commands::feedback_create
         ])
         .run(tauri::generate_context!())
         .expect("Không chạy được ứng dụng NLU Hub");

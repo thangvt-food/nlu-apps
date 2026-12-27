@@ -2,7 +2,7 @@
    view-home.js — tổng quan: lớp tiếp theo, lịch hôm nay, kết quả tích luỹ,
    kỳ thi gần nhất và trạng thái đăng ký. Chưa đăng nhập thì là màn chào.
    ========================================================================== */
-import { data, fetchExams, fetchGrades, fetchRegistration, fetchTkb, remember } from "./api.js";
+import { data, fetchExams, fetchGrades, fetchRegistration, fetchTkb, remember, studentDashboard } from "./api.js";
 import { html, icon, DAY_LABELS, countdownLabel, dayNumber, daysUntil, gpaTone, hhmm, parseVn, subjectStyle, toVn } from "./util.js";
 
 const view = { error: "" };
@@ -60,12 +60,13 @@ async function load(ctx) {
         ["grades", () => fetchGrades()],
         ["exams", () => fetchExams(null, false)],
         ["registration", () => fetchRegistration()],
+        ["dashboard", () => studentDashboard()],
     ];
     const results = await Promise.allSettled(jobs.map(([, run]) => run()));
     const errors = [];
     results.forEach((result, index) => {
         if (result.status === "fulfilled") remember(jobs[index][0], result.value);
-        else errors.push(result.reason);
+        else if (jobs[index][0] !== "dashboard") errors.push(result.reason);
     });
     if (errors.length) {
         view.error = errors[0]?.message || "Không tải được dữ liệu.";
@@ -97,6 +98,7 @@ function overview(ctx) {
     const next = currentWeek ? nextLesson(active, slots) : null;
     const weekCount = new Set(active.map((item) => item.ma_mon)).size;
 
+    const dash = data.dashboard || null;
     const latest = data.grades?.ds_diem_hocky?.[0];
     const rankedTerm = (data.grades?.ds_diem_hocky || []).find((term) => term.xep_loai_tkb_hk);
     const upcoming = (data.exams?.data?.ds_lich_thi || [])
@@ -148,6 +150,7 @@ function overview(ctx) {
                 ${todayCard(todayList, slots, todayNum)}
             </div>
             <div class="home-col">
+                ${dashboardCard(dash)}
                 ${studyCard(latest, rankedTerm)}
                 ${examCard(upcoming)}
                 ${registrationCard(sections, registered, regCredits, openReg, rows.length)}
@@ -283,6 +286,42 @@ function registrationCard(sections, registered, regCredits, openReg, sectionCoun
         </div>
     </div>`;
 }
+
+function dashboardCard(dash) {
+    if (!dash) return html``;
+    const info = dash.thong_tin || {};
+    const sum = dash.tong_hop || {};
+    const fee = dash.hoc_phi || {};
+    const debt = Number(fee.con_no || 0);
+    const credits = sum.tong_tc_ctdt
+        ? `${sum.so_tc_tich_luy || 0} / ${sum.tong_tc_ctdt} TC`
+        : sum.so_tc_tich_luy
+          ? `${sum.so_tc_tich_luy} TC`
+          : "--";
+    const drl = sum.diem_ren_luyen
+        ? `${sum.diem_ren_luyen}${sum.xep_loai_ren_luyen ? ` · ${sum.xep_loai_ren_luyen}` : ""}`
+        : "--";
+    return html`<div class="card">
+        <div class="card-head">${icon("cap", 15)}<h3>Học vụ & học phí</h3>
+            <span class="right chip ${debt > 0 ? "chip-warn" : "chip-ok"}">${debt > 0 ? `Còn nợ ${formatVnd(debt)}` : "Đã đóng học phí"}</span>
+        </div>
+        <div class="card-body">
+            <div class="kv">
+                <dt>Học kỳ chính thức</dt><dd>${sum.nhhk_hien_tai || "--"}</dd>
+                <dt>Tín chỉ tích luỹ</dt><dd class="num">${credits}</dd>
+                <dt>Điểm rèn luyện</dt><dd>${drl}</dd>
+                <dt>Cố vấn học tập</dt><dd>${info.co_van_hoc_tap || "--"}</dd>
+                <dt>Cảnh báo học vụ</dt><dd>${info.hoc_vu_canh_bao || "Không"}</dd>
+            </div>
+        </div>
+        <div class="card-foot">
+            <button class="btn btn-sm" data-act="go" data-go="hoc-vu">Mở Học vụ ${icon("chevronR", 13)}</button>
+        </div>
+    </div>`;
+}
+
+const formatVnd = (value) =>
+    new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(Math.round(Number(value) || 0)) + " ₫";
 
 function welcome() {
     const feats = [

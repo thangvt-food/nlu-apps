@@ -59,12 +59,25 @@ export const nlsFetch = (origin, path, method, form) => call("nls_fetch", { orig
 export const openExternal = (url) => call("open_external", { url });
 export const openNlsWindow = (path) => call("open_nls_window", { path: path ?? null });
 
+/* Cổng DKMH chính thức: học vụ & tiện ích */
+export const studentDashboard = () => call("student_dashboard");
+export const fetchNotices = () => call("notices");
+export const tuitionSummary = () => call("tuition_summary");
+export const tuitionDetail = (hocKy) => call("tuition_detail", { hocKy });
+export const fetchCurriculum = () => call("curriculum");
+export const fetchPrerequisites = () => call("prerequisites");
+export const fetchAddressInfo = () => call("address_info");
+export const feedbackList = () => call("feedback_list");
+export const feedbackCategories = () => call("feedback_categories");
+export const feedbackCreate = (payload) => call("feedback_create", payload);
+
 /** Kho payload đã tải để các màn dùng lại, không gọi lại cổng DKMH mỗi lần chuyển trang. */
 export const data = {
     tkb: null,
     grades: null,
     exams: null,
     registration: null,
+    dashboard: null,
 };
 
 export function remember(key, payload) {
@@ -77,4 +90,5 @@ export function forgetAll() {
     data.grades = null;
     data.exams = null;
     data.registration = null;
+    data.dashboard = null;
 }

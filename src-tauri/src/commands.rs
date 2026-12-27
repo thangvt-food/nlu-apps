@@ -638,3 +638,93 @@ pub async fn open_nls_window(app: AppHandle, path: Option<String>) -> Result<boo
     services::open_nls_window(&app, path.as_deref())?;
     Ok(true)
 }
+
+/* ========================= Cổng DKMH: học vụ & tiện ích ========================= */
+
+#[tauri::command]
+pub async fn student_dashboard(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::dashboard()).await.map(data_of);
+    live_or_cache(&state, "dashboard", live)
+}
+
+#[tauri::command]
+pub async fn notices(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::notices()).await.map(data_of);
+    live_or_cache(&state, "notices", live)
+}
+
+#[tauri::command]
+pub async fn tuition_summary(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::tuition_summary()).await.map(data_of);
+    live_or_cache(&state, "tuition", live)
+}
+
+#[tauri::command]
+pub async fn tuition_detail(state: tauri::State<'_, AppState>, hoc_ky: i64) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::tuition_detail(hoc_ky)).await.map(data_of);
+    live_or_cache(&state, &format!("tuition.{hoc_ky}"), live)
+}
+
+#[tauri::command]
+pub async fn curriculum(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::curriculum()).await.map(data_of);
+    live_or_cache(&state, "curriculum", live)
+}
+
+#[tauri::command]
+pub async fn prerequisites(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::prerequisites()).await.map(data_of);
+    live_or_cache(&state, "prerequisites", live)
+}
+
+#[tauri::command]
+pub async fn address_info(state: tauri::State<'_, AppState>) -> Result<Value> {
+    guarded(&state, &Dkmh::address_info()).await
+}
+
+#[tauri::command]
+pub async fn feedback_list(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::feedback_list()).await.map(data_of);
+    live_or_cache(&state, "feedback", live)
+}
+
+#[tauri::command]
+pub async fn feedback_categories(state: tauri::State<'_, AppState>) -> Result<Value> {
+    let live = guarded(&state, &Dkmh::feedback_categories()).await.map(data_of);
+    live_or_cache(&state, "feedback_categories", live)
+}
+
+#[tauri::command]
+pub async fn feedback_create(
+    state: tauri::State<'_, AppState>,
+    chu_de: String,
+    noi_dung: String,
+    id_phan_loai: String,
+    ma_nguoi_gui: String,
+    ten_nguoi_gui: String,
+    ngay_gui: String,
+) -> Result<Value> {
+    if chu_de.trim().is_empty() || noi_dung.trim().is_empty() {
+        return Err(AppError::api("Nhập đủ chủ đề và nội dung góp ý."));
+    }
+    let value = guarded(
+        &state,
+        &Dkmh::feedback_create(
+            chu_de.trim(),
+            noi_dung.trim(),
+            id_phan_loai.trim(),
+            ma_nguoi_gui.trim(),
+            ten_nguoi_gui.trim(),
+            ngay_gui.trim(),
+        ),
+    )
+    .await?;
+    if value.get("result").and_then(Value::as_bool) == Some(false) {
+        let message = value
+            .get("message")
+            .and_then(Value::as_str)
+            .unwrap_or("Cổng DKMH từ chối góp ý.");
+        return Err(AppError::api(message.to_string()));
+    }
+    Ok(data_of(value))
+}

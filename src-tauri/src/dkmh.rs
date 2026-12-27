@@ -390,6 +390,132 @@ impl Dkmh {
             }),
         }
     }
+
+    /* ---------------- Cổng DKMH chính thức: học vụ & tiện ích ---------------- */
+
+    pub fn dashboard() -> Req {
+        Req::Json {
+            path: "dashboard/w-dashboardsinhvien".into(),
+            body: json!({}),
+        }
+    }
+
+    pub fn notices() -> Req {
+        Req::Json {
+            path: "web/w-locdsthongbao".into(),
+            body: json!({
+                "filter": { "id": null, "is_noi_dung": true, "is_web": true },
+                "additional": {
+                    "paging": { "limit": 50, "page": 1 },
+                    "ordering": [{ "name": "ngay_gui", "order_type": 1 }]
+                }
+            }),
+        }
+    }
+
+    pub fn tuition_summary() -> Req {
+        Req::Json {
+            path: "rms/w-locdstonghophocphisv".into(),
+            body: json!({}),
+        }
+    }
+
+    pub fn tuition_detail(hoc_ky: i64) -> Req {
+        Req::Json {
+            path: "rms/w-locdschitiethocphisvtheohocky".into(),
+            body: json!({
+                "filter": { "hoc_ky": hoc_ky },
+                "additional": { "paging": { "limit": 100, "page": 1 }, "ordering": [] }
+            }),
+        }
+    }
+
+    pub fn curriculum() -> Req {
+        Req::Json {
+            path: "sch/w-locdsctdtsinhvien".into(),
+            body: json!({
+                "filter": {},
+                "additional": { "paging": { "limit": 100, "page": 1 }, "ordering": [] }
+            }),
+        }
+    }
+
+    pub fn prerequisites() -> Req {
+        Req::Json {
+            path: "rms/w-locdsmontienquyet".into(),
+            body: json!({
+                "filter": {},
+                "additional": { "paging": { "limit": 100, "page": 1 }, "ordering": [] }
+            }),
+        }
+    }
+
+    pub fn address_info() -> Req {
+        Req::Json {
+            path: "sms/w-locthongtindiachimoisv".into(),
+            body: json!({}),
+        }
+    }
+
+    pub fn feedback_list() -> Req {
+        Req::Json {
+            path: "web/w-locdsykien".into(),
+            body: json!({
+                "filter": {
+                    "id": null,
+                    "is_noi_dung_tra_loi": true,
+                    "id_phan_loai": null,
+                    "is_tra_loi": null
+                },
+                "additional": {
+                    "paging": { "limit": 100, "page": 1 },
+                    "ordering": [{ "name": "ngay_gui", "order_type": 1 }]
+                }
+            }),
+        }
+    }
+
+    pub fn feedback_categories() -> Req {
+        Req::Json {
+            path: "web/w-locdsphanloaiykien".into(),
+            body: json!({
+                "filter": { "id": null },
+                "additional": {
+                    "paging": { "limit": 100, "page": 1 },
+                    "ordering": [{ "name": null, "order_type": null }]
+                }
+            }),
+        }
+    }
+
+    pub fn feedback_create(
+        chu_de: &str,
+        noi_dung: &str,
+        id_phan_loai: &str,
+        ma_nguoi_gui: &str,
+        ten_nguoi_gui: &str,
+        ngay_gui: &str,
+    ) -> Req {
+        Req::Json {
+            path: "web/w-luuykien".into(),
+            body: json!({
+                "filter": {
+                    "id_phan_loai": id_phan_loai,
+                    "chu_de": chu_de,
+                    "noi_dung": noi_dung,
+                    "ma_nguoi_gui": ma_nguoi_gui,
+                    "ten_nguoi_gui": ten_nguoi_gui,
+                    "ngay_gui": ngay_gui,
+                    "is_noi_dung_tra_loi": true,
+                    "is_danh_sach": true
+                },
+                "additional": {
+                    "paging": { "limit": 100, "page": 1 },
+                    "ordering": [{ "name": "ngay_gui", "order_type": 1 }]
+                }
+            }),
+        }
+    }
 }
 
 /// Phân loại lỗi mạng thành thông điệp đủ rõ cho người dùng phổ thông.

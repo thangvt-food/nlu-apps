@@ -13,6 +13,7 @@ import exams from "./view-exams.js";
 import dkmh from "./view-dkmh.js";
 import evaluation from "./view-evaluation.js";
 import services from "./view-services.js";
+import academics from "./view-academics.js";
 
 const VIEWS = {
     [home.id]: home,
@@ -22,9 +23,10 @@ const VIEWS = {
     [dkmh.id]: dkmh,
     [evaluation.id]: evaluation,
     [services.id]: services,
+    [academics.id]: academics,
 };
-const ORDER = [home.id, tkb.id, grades.id, exams.id, dkmh.id, evaluation.id, services.id];
-const ACADEMIC = [tkb, grades, exams, dkmh, evaluation, services];
+const ORDER = [home.id, tkb.id, grades.id, exams.id, dkmh.id, evaluation.id, services.id, academics.id];
+const ACADEMIC = [tkb, grades, exams, dkmh, evaluation, services, academics];
 
 const state = {
     session: {
@@ -109,7 +111,7 @@ function bindShell() {
                 other?.click();
                 return;
             }
-            const digit = /^Digit([1-7])$/.exec(event.code || "");
+            const digit = /^Digit([1-8])$/.exec(event.code || "");
             if (digit) {
                 event.preventDefault();
                 navigate(ORDER[Number(digit[1]) - 1]);
@@ -149,6 +151,7 @@ function openHelp() {
         [["Alt", "5"], "Đăng ký môn"],
         [["Alt", "6"], "Đánh giá: Khảo sát giảng viên & Điểm rèn luyện"],
         [["Alt", "7"], "Dịch vụ sinh viên (NLS, việc làm, đồ thất lạc…)"],
+        [["Alt", "8"], "Học vụ: học phí, CTĐT, thông báo, lý lịch, góp ý"],
         [["Alt", "D"], "Bật / tắt dữ liệu mẫu"],
         [["Alt", "M"], "Đổi Lưới / Danh sách trong Thời khóa biểu"],
         [["Esc"], "Đóng panel chi tiết"],

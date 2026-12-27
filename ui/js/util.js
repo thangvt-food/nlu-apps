@@ -83,6 +83,8 @@ const PATHS = {
     edit: '<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M12.5 5.5l4 4"/>',
     briefcase:
         '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V5.8a1.8 1.8 0 0 1 1.8-1.8h3.4a1.8 1.8 0 0 1 1.8 1.8v1.7M3.5 12.4h17"/>',
+    cap: '<path d="M12 4.2 2.7 8.8 12 13.4l9.3-4.6z"/><path d="M6.3 11v4.5c1.4 1.5 3.4 2.3 5.7 2.3s4.3-.8 5.7-2.3V11M20.6 9.6v5.1"/>',
+    bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.6 1.7H4.9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
 };
 
 export function icon(name, size = 17, stroke = 1.75) {
