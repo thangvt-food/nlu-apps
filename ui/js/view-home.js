@@ -98,6 +98,7 @@ function overview(ctx) {
     const weekCount = new Set(active.map((item) => item.ma_mon)).size;
 
     const latest = data.grades?.ds_diem_hocky?.[0];
+    const rankedTerm = (data.grades?.ds_diem_hocky || []).find((term) => term.xep_loai_tkb_hk);
     const upcoming = (data.exams?.data?.ds_lich_thi || [])
         .slice()
         .sort(byExamDate)
@@ -131,7 +132,7 @@ function overview(ctx) {
             ${statCard(
                 "Tín chỉ tích luỹ",
                 latest?.so_tin_chi_dat_tich_luy || "--",
-                latest?.xep_loai_tkb_hk ? `Xếp loại: ${latest.xep_loai_tkb_hk}` : "",
+                rankedTerm?.xep_loai_tkb_hk ? `Xếp loại: ${rankedTerm.xep_loai_tkb_hk}` : "",
             )}
             ${statCard("Môn trong tuần", weekCount || "--", `${active.length} tiết · ${todayList.length} tiết hôm nay`)}
             ${statCard(
@@ -147,7 +148,7 @@ function overview(ctx) {
                 ${todayCard(todayList, slots, todayNum)}
             </div>
             <div class="home-col">
-                ${studyCard(latest)}
+                ${studyCard(latest, rankedTerm)}
                 ${examCard(upcoming)}
                 ${registrationCard(sections, registered, regCredits, openReg, rows.length)}
             </div>
@@ -208,11 +209,11 @@ function todayCard(list, slots, todayNum) {
     </div>`;
 }
 
-function studyCard(latest) {
+function studyCard(latest, rankedTerm) {
     return html`<div class="card">
         <div class="card-head">
             ${icon("doc", 15)}<h3>Kết quả học tập</h3>
-            <span class="right chip">${latest?.xep_loai_tkb_hk || "Chưa có"}</span>
+            <span class="right chip">${rankedTerm?.xep_loai_tkb_hk || "Chưa có"}</span>
         </div>
         <div class="card-body">
             <div class="grid grid-3" style="gap:8px">

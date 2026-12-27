@@ -98,19 +98,27 @@ async function load(ctx) {
 
 function summarise(list) {
     const latest = list[0];
+    // Học kỳ đang học có thể chưa có xếp loại; lấy xếp loại của học kỳ gần nhất đã có.
+    const ranked = list.find((term) => term.xep_loai_tkb_hk);
     return {
         gpa10: latest?.dtb_tich_luy_he_10 || "--",
         gpa4: latest?.dtb_tich_luy_he_4 || "--",
-        credits: latest?.so_tin_chi_dat_tich_luy || "0",
-        rank: latest?.xep_loai_tkb_hk || "--",
-        term: latest?.ten_hoc_ky || "",
+        credits: latest?.so_tin_chi_dat_tich_luy || "--",
+        rank: ranked?.xep_loai_tkb_hk || "--",
+        term: ranked?.ten_hoc_ky || latest?.ten_hoc_ky || "",
     };
 }
 
-/** Cổng DKMH báo chưa đạt bằng điểm chữ F (hoặc cờ ket_qua = -1). */
+const letterOf = (subject) => String(subject.diem_tk_chu || "").trim();
+
+/** Cổng trả điểm rỗng (ket_qua -1 hoặc 0) cho môn chưa nhập điểm / môn cải thiện điểm. */
+function notGraded(subject) {
+    return !letterOf(subject) && !String(subject.diem_tk || "").trim();
+}
+
+/** Chưa đạt khi điểm chữ là F. */
 function isFailed(subject) {
-    if (Number(subject.ket_qua) === -1) return true;
-    return String(subject.diem_tk_chu || "").trim().toUpperCase().startsWith("F");
+    return letterOf(subject).toUpperCase().startsWith("F");
 }
 
 function stat(label, value, foot) {
@@ -125,12 +133,14 @@ function termBlock(term) {
     const subjects = term.ds_diem_mon_hoc || [];
     const open = view.open[term.hoc_ky] !== undefined ? Boolean(view.open[term.hoc_ky]) : term === terms()[0];
     const failed = subjects.filter(isFailed).length;
+    const pending = subjects.filter(notGraded).length;
 
     return html`<div class="term">
         <div class="term-head" data-term="${term.hoc_ky}" data-open="${open ? "1" : ""}">
             ${icon("chevronR", 15, 2)}
             <span class="name">${term.ten_hoc_ky || `Học kỳ ${term.hoc_ky}`}</span>
             ${failed ? html`<span class="chip chip-danger">${failed} môn chưa đạt</span>` : ""}
+            ${pending ? html`<span class="chip">${pending} môn chưa có điểm</span>` : ""}
             <span class="chip">${subjects.length} môn</span>
             <span class="score" data-tone="${gpaTone(term.dtb_hk_he10)}">${term.dtb_hk_he10 || "--"}</span>
             <span class="muted" style="font-size:10.5px;white-space:nowrap">thang 10</span>
@@ -153,7 +163,11 @@ function termBlock(term) {
 }
 
 function row(subject, index, term) {
-    const pass = !isFailed(subject);
+    const graded = !notGraded(subject);
+    const pass = graded && !isFailed(subject);
+    const gradeChip = !graded
+        ? html`<span class="chip" title="Cổng chưa nhập điểm môn này">Chưa có</span>`
+        : html`<span class="chip ${pass ? "chip-ok" : "chip-danger"}">${letterOf(subject) || (pass ? "Đạt" : "Chưa đạt")}</span>`;
     return html`<tr data-clickable="1" data-subject="${`${term.hoc_ky}::${index}`}">
         <td>
             <div class="sub-name">${subject.ten_mon}</div>
@@ -163,9 +177,7 @@ function row(subject, index, term) {
         <td class="r num">${subject.diem_giua_ky || "--"}</td>
         <td class="r num">${subject.diem_thi || "--"}</td>
         <td class="r num"><b>${subject.diem_tk || "--"}</b></td>
-        <td class="r">
-            <span class="chip ${pass ? "chip-ok" : "chip-danger"}">${subject.diem_tk_chu || (pass ? "Đạt" : "Chưa đạt")}</span>
-        </td>
+        <td class="r">${gradeChip}</td>
     </tr>`;
 }
 
@@ -178,7 +190,7 @@ function openSubject(subject, term) {
             <dt>Mã môn</dt><dd class="num">${subject.ma_mon || "--"}</dd>
             <dt>Số tín chỉ</dt><dd class="num">${subject.so_tin_chi || "--"}</dd>
             <dt>Điểm tổng kết</dt><dd class="num">${subject.diem_tk || "--"} · ${subject.diem_tk_chu || "--"}</dd>
-            <dt>Kết quả</dt><dd>${isFailed(subject) ? "Chưa đạt" : "Đạt"}</dd>
+            <dt>Kết quả</dt><dd>${notGraded(subject) ? "Chưa có điểm" : isFailed(subject) ? "Chưa đạt" : "Đạt"}</dd>
         </div>
         ${parts.length
             ? html`<div style="margin-top:14px">
