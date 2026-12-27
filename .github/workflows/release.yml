@@ -10,80 +10,42 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Release ({0})', matrix.os) || 'Test build (Linux)' }}
-    # Chạy thử (workflow_dispatch) chỉ build Linux; Windows/macOS chỉ build khi push tag v*.
-    if: ${{ !matrix.release_only || startsWith(github.ref, 'refs/tags/v') }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-22.04
-          - os: windows-latest
-            release_only: true
-          - os: macos-latest
-            release_only: true
-
+  # Chạy thử (workflow_dispatch): chỉ build Linux, kết quả nằm trong Artifacts của run.
+  test-linux:
+    if: github.event_name == 'workflow_dispatch'
+    name: Test build (Linux)
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Install Linux dependencies
-        if: matrix.os == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libxdo-dev \
-            patchelf
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
-
-      - name: Run Rust tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
-
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
       - name: Build bundles
-        run: cargo tauri build
+        uses: ./.github/actions/build-bundles
 
-      - name: Collect bundles
-        shell: bash
-        run: |
-          mkdir -p release
-          find src-tauri/target/release/bundle -type f \( \
-            -name '*.deb' -o \
-            -name '*.rpm' -o \
-            -name '*.AppImage' -o \
-            -name '*.msi' -o \
-            -name '*.exe' -o \
-            -name '*.dmg' \
-          \) -exec cp {} release/ \;
-          ls -la release
-
-      # Chạy thử: không tạo release, chỉ để file trong Artifacts của run để tải về test.
       - name: Upload test bundles
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
         with:
           name: nlu-hub-linux-test-build
           path: release/*
           retention-days: 14
 
-      # Push tag v*: build đủ 3 hệ điều hành rồi phát hành GitHub Release công khai.
+  # Push tag v*: build đủ 3 hệ điều hành rồi phát hành GitHub Release công khai.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    name: Release (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Build bundles
+        uses: ./.github/actions/build-bundles
+
       - name: Publish public release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
