@@ -39,8 +39,13 @@ fn is_newer(tag: &str) -> bool {
 
 /// Ghi đè `available`/`current` tại chỗ đọc — số bản cài có thể đã đổi từ lần kiểm tra trước.
 fn stamp(mut doc: Value) -> Value {
-    let tag = doc.get("tag").and_then(Value::as_str).unwrap_or("");
-    doc["available"] = json!(is_newer(tag));
+    let tag = doc
+        .get("tag")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    let available = is_newer(&tag);
+    doc["available"] = json!(available);
     doc["current"] = json!(CURRENT);
     doc
 }
