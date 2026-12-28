@@ -161,14 +161,12 @@ export function confirmAction(config) {
 export function initRipple() {
     const SELECTOR =
         ".btn, .icon-btn, .nav-item, .fbtn, .segmented button, .wk, .term-head, .row[data-clickable='1'], .exam, .tkb-slot";
-    const spawn = (event) => {
+    document.addEventListener("pointerdown", (event) => {
         if (event.button !== 0) return;
-        const host = event.target.closest?.(SELECTOR);
+        const host = event.target.closest(SELECTOR);
         if (!host) return;
         const rect = host.getBoundingClientRect();
         const size = Math.max(rect.width, rect.height) * 1.9;
-        // WebKitGTK bắn cả pointerdown lẫn mousedown cho một lần bấm: thay cái cũ thay vì xếp chồng.
-        host.querySelector(":scope > .m3-ripple")?.remove();
         const ripple = document.createElement("div");
         ripple.className = "m3-ripple";
         ripple.style.width = `${size}px`;
@@ -179,7 +177,5 @@ export function initRipple() {
         const remove = () => ripple.remove();
         ripple.addEventListener("animationend", remove, { once: true });
         setTimeout(remove, 700);
-    };
-    document.addEventListener("pointerdown", spawn);
-    document.addEventListener("mousedown", spawn);
+    });
 }
