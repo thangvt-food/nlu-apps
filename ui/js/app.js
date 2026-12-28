@@ -91,6 +91,15 @@ function bindShell() {
         }
     });
 
+    // Window đặt dragDropEnabled:false để DOM nhận được dataTransfer.files, hệ quả là WebKit
+    // quay lại hành vi cổ điển: thả tệp vào chỗ trống sẽ điều hướng webview sang ảnh. Chặn lại,
+    // khu thả thật (.qr-drop) tự xử lý trước khi event bubbling lên tới đây.
+    document.addEventListener("dragover", (event) => event.preventDefault());
+    document.addEventListener("drop", (event) => {
+        event.preventDefault();
+        if (!event.target.closest(".qr-drop")) toast("Thả ảnh mã QR vào thẻ Mã QR, mục Dịch vụ.", "", 2800);
+    });
+
     window.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
             const sheet = $("#sheet");

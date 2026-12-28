@@ -2,7 +2,7 @@
    view-games.js — Trò chơi nhóm: bánh xe may mắn, chia nhóm, chia việc, bốc thăm.
    Chạy hoàn toàn máy cục bộ, không cần đăng nhập DKMH. Logic + lưu ở games-core.js.
    ========================================================================== */
-import { dialog, openSheet, toast } from "./ui.js";
+import { copyText, dialog, openSheet, toast } from "./ui.js";
 import { audioOutput, hasBridge } from "./api.js";
 import { avatar, CAST_SIZE, castOf, castSrc } from "./cast.js";
 import { html, icon, reduceMotion, safe, subjectStyle } from "./util.js";
@@ -1122,49 +1122,5 @@ async function stepNumber(ctx, key, by) {
 
 /* --------------------------------- Sao chép --------------------------------- */
 
-function copyBlock(text) {
-    const value = String(text || "").trim();
-    if (!value) {
-        sfx.warn();
-        toast("Chưa có gì để sao chép.", "warn", 2600);
-        return;
-    }
-    const fallback = () => {
-        const hidden = document.createElement("textarea");
-        hidden.value = value;
-        hidden.setAttribute("readonly", "");
-        hidden.style.position = "fixed";
-        hidden.style.top = "-1000px";
-        document.body.appendChild(hidden);
-        hidden.select();
-        let ok = false;
-        try {
-            ok = document.execCommand("copy");
-        } catch {
-            ok = false;
-        }
-        hidden.remove();
-        if (ok) toast("Đã sao chép vào clipboard.", "ok", 2200);
-        else openCopySheet(value);
-    };
-    if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(value).then(() => toast("Đã sao chép vào clipboard.", "ok", 2200)).catch(fallback);
-        return;
-    }
-    fallback();
-}
-
-/** Phương án chắc chắn thắng: sheet có textarea bôi đen sẵn, người dùng Ctrl+C. */
-function openCopySheet(value) {
-    openSheet(
-        "Kết quả",
-        "Bôi đen sẵn — nhấn Ctrl+C để sao chép",
-        html`<textarea class="input textarea" id="gc-copy-block" rows="${Math.min(18, value.split("\n").length + 2)}">${value}</textarea>`,
-    );
-    requestAnimationFrame(() => {
-        const box = document.getElementById("gc-copy-block");
-        box?.focus();
-        box?.select();
-    });
-    toast("Không dùng clipboard được — đã bôi đen để bạn Ctrl+C.", "", 3600);
-}
+/** copyText nằm ở ui.js vì màn QR cũng dùng; ở đây chỉ nối thêm tiếng báo khi rỗng. */
+const copyBlock = (text) => copyText(text, { onEmpty: () => sfx.warn() });

@@ -479,7 +479,7 @@ pub async fn hub_set(
     if size > HUB_MAX_BYTES {
         return Err(AppError::new(
             "storage",
-            "Dữ liệu trò chơi vượt quá 256 KB — hãy bớt danh sách đã lưu.",
+            "Dữ liệu tự lưu vượt quá 256 KB — hãy bớt mục trong danh sách đã lưu.",
         ));
     }
     state
@@ -487,6 +487,26 @@ pub async fn hub_set(
         .write_data(&key, &value)
         .map_err(|e| AppError::new("storage", format!("Không lưu được dữ liệu: {e}")))?;
     Ok(true)
+}
+
+/// Ảnh QR app vừa vẽ. `data` là data URL PNG từ canvas. Không dùng `<a download>` vì
+/// WebKitGTK không tin cậy đường đó và CSP chặn điều hướng top-level tới `data:`.
+#[tauri::command]
+pub async fn save_qr_png(
+    state: tauri::State<'_, AppState>,
+    name: String,
+    data: String,
+) -> Result<Value> {
+    let bytes = crate::qr::decode_png(&data)?;
+    let path = download_dir()
+        .unwrap_or_else(|| state.store.cache_dir().to_path_buf())
+        .join(crate::qr::safe_name(&name));
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    std::fs::write(&path, &bytes)
+        .map_err(|e| AppError::new("storage", format!("Không ghi được file: {e}")))?;
+    Ok(json!({ "path": path.display().to_string(), "bytes": bytes.len() }))
 }
 
 /// Bản mới trên GitHub Releases. `force = false` là lượt kiểm tra nền lúc khởi động

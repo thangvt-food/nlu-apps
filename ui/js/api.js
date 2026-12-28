@@ -66,6 +66,9 @@ export const openNlsWindow = (path) => call("open_nls_window", { path: path ?? n
 export const hubGet = (key) => call("hub_get", { key });
 export const hubSet = (key, value) => call("hub_set", { key, value });
 
+/** Xuất PNG: canvas.toDataURL → Rust giải base64 và ghi vào ~/Downloads. */
+export const saveQrPng = (name, data) => call("save_qr_png", { name, data });
+
 /* Bản mới trên GitHub Releases — request đi từ Rust nên CSP của webview không liên quan. */
 export const updateCheck = (force) => call("update_check", { force: Boolean(force) });
 

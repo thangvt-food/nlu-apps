@@ -35,6 +35,58 @@ export function toastCode(lead, code, tone = "ok") {
     }, 5200);
 }
 
+/**
+ * Sao chép chữ ra clipboard. WebKitGTK đôi khi từ chối (không focus, không quyền) nên
+ * lùi về execCommand rồi cuối cùng là mở sheet bôi đen sẵn — luôn có đường thoát.
+ */
+export function copyText(text, opts = {}) {
+    const value = String(text || "").trim();
+    if (!value) {
+        opts.onEmpty?.();
+        toast("Chưa có gì để sao chép.", "warn", 2600);
+        return;
+    }
+    const done = () => toast("Đã sao chép vào clipboard.", "ok", 2200);
+    const fallback = () => {
+        const hidden = document.createElement("textarea");
+        hidden.value = value;
+        hidden.setAttribute("readonly", "");
+        hidden.style.position = "fixed";
+        hidden.style.top = "-1000px";
+        document.body.appendChild(hidden);
+        hidden.select();
+        let ok = false;
+        try {
+            ok = document.execCommand("copy");
+        } catch {
+            ok = false;
+        }
+        hidden.remove();
+        if (ok) done();
+        else openCopySheet(value, opts.sheetTitle || "Kết quả");
+    };
+    if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(value).then(done).catch(fallback);
+        return;
+    }
+    fallback();
+}
+
+/** Phương án chắc chắn thắng: sheet có textarea bôi đen sẵn, người dùng Ctrl+C. */
+function openCopySheet(value, title) {
+    openSheet(
+        title,
+        "Bôi đen sẵn — nhấn Ctrl+C để sao chép",
+        html`<textarea class="input textarea" id="ui-copy-block" rows="${Math.min(18, value.split("\n").length + 2)}">${value}</textarea>`,
+    );
+    requestAnimationFrame(() => {
+        const box = document.getElementById("ui-copy-block");
+        box?.focus();
+        box?.select();
+    });
+    toast("Không dùng clipboard được — đã bôi đen để bạn Ctrl+C.", "", 3600);
+}
+
 export function openSheet(title, badge, body) {
     const backdrop = $("#sheet-backdrop");
     const sheet = $("#sheet");
@@ -160,7 +212,7 @@ export function confirmAction(config) {
 /** Gắn ripple Material kiểu Android cho mọi phần tử tương tác (một lần cho cả app). */
 export function initRipple() {
     const SELECTOR =
-        ".btn, .icon-btn, .nav-item, .fbtn, .segmented button, .wk, .term-head, .row[data-clickable='1'], .exam, .tkb-slot";
+        ".btn, .icon-btn, .nav-item, .fbtn, .segmented button, .qr-swatch, .qr-logo, .wk, .term-head, .row[data-clickable='1'], .exam, .tkb-slot";
     document.addEventListener("pointerdown", (event) => {
         if (event.button !== 0) return;
         const host = event.target.closest(SELECTOR);

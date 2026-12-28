@@ -28,6 +28,7 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | **Học vụ** | Port từ cổng DKMH chính thức: **Học phí** (tổng hợp + chi tiết từng kỳ), **CTĐT** (môn theo học kỳ, đã đạt/đang học), **Môn tiên quyết**, **Thông báo**, **Lý lịch** (kèm địa chỉ), **Góp ý kiến** (xem + gửi). Tổng quan cũng có thẻ tín chỉ tích luỹ/tổng CTĐT, ĐRL, học phí còn nợ, cố vấn học tập, cảnh báo học vụ. |
 | **Trò chơi** | Mini-game cho làm việc nhóm, chạy offline không cần đăng nhập: **Bánh xe may mắn** (quay có kết quả thật, loại người đã trúng), **Chia nhóm ngẫu nhiên** (theo số nhóm hoặc sĩ số mỗi nhóm), **Chia việc** (phát round-robin, lệch tối đa 1 việc), **Bốc thăm / đồng xu / xúc xắc**. Có âm thanh tổng hợp + hiệu ứng quay/lật/giấy bắn (tắt bằng nút loa, tự tôn trọng `prefers-reduced-motion`). Dán danh sách kiểu gì cũng tách được (một dòng/người, dấu phẩy, số thứ tự, bản xuất CSV/DRL) và bảng phân tích ngay dưới ô nhập chỉ đúng dòng trùng/dòng mã số/tên in hoa rồi sửa hộ một click; lưu tối đa 6 danh sách theo lớp. Mỗi bạn trong danh sách được gắn một nhân vật chibi (9 tạo hình,
 cùng tên luôn ra cùng hình) hiển thị ở tâm bánh xe, trong danh sách nhóm/việc và thẻ kết quả. |
+| **Mã QR** | Nằm trong **Dịch vụ**, chạy 100% ngoại tuyến. **Quét**: kéo-thả ảnh vào thẻ, Ctrl+V ảnh từ clipboard, chọn tệp, hoặc dán chuỗi — bốn lượt thử (gốc → giãn tương phản → Otsu → ảnh lớn) và tách tối đa 3 mã trong một ảnh. Nhận diện liên kết (đánh dấu domain trường mình), Wi-Fi (che mật khẩu), vCard/MeCard, VietQR, dữ liệu nhị phân; **không bao giờ tự mở** link vừa quét. **Tạo**: QR nghệ thuật theo seed — kiểu ô, kiểu ô định vị, 8 bảng màu có cổng tương phản, viền, độ cách điệu, chèn ảnh nhân vật (tự nâng ECC nếu logo che nhiều). Mỗi ảnh vẽ đều được jsQR đọc lại tại chỗ, chip báo *Tự quét lại: khớp*, xuất PNG qua Rust. |
 
 | Thời khóa biểu | Bảng điểm |
 | --- | --- |
@@ -78,6 +79,7 @@ src-tauri/            Nhân Rust (không có Node ở bất kỳ bước build n
   src/store.rs        Lưu phiên/tài khoản (quyền 0600), cache offline trong `cache/` và dữ
                       liệu người dùng tạo trong `data/` — tất cả trong thư mục dữ liệu app
   src/ics.rs          Dựng file iCalendar (RFC 5545, VTIMEZONE Asia/Ho_Chi_Minh, gấp dòng 74 byte)
+  src/qr.rs           Tên tệp PNG an toàn + giải data URL base64 (chặn >8 MB, soi magic PNG)
   src/error.rs        AppError { code, message } trả về cho webview
 ui/                   Giao diện: HTML + CSS + ES module thuần (không bundler)
   js/api.js           Cầu nối duy nhất sang Rust qua window.__TAURI__.core.invoke
@@ -86,6 +88,8 @@ ui/                   Giao diện: HTML + CSS + ES module thuần (không bundle
   js/cast.js          Dàn nhân vật chibi: tên → avatar theo hash ổn định (không phải ngẫu nhiên)
   js/sfx.js           Âm thanh màn Trò chơi tổng hợp bằng Web Audio (không có file .wav trong repo)
   js/view-qr.js       Thẻ Mã QR: quét ảnh (kéo-thả/dán/chọn tệp) + tạo QR nghệ thuật theo seed
+  js/qr-core.js       Logic thuần thẻ QR: phân loại payload (url/wifi/vcard/vietqr…), RNG theo seed, kho qr-v1
+  js/qr-art.js        Vẽ QR nghệ thuật lên canvas: cổng tương phản, ô định vị bất biến, nâng ECC vì logo
   js/qr-vendor.js     Nạp hai lib QR bằng <script> classic — CSP script-src 'self' chặn CDN
   js/vendor/          jsQR 1.4.0 (Apache-2.0) · qrcode-generator 1.4.4 (MIT), mã gốc không sửa
   assets/             Ảnh WebP cho màn Trò chơi (9 avatar, 4 áp phích, phông lab) — ~180 KB
@@ -100,6 +104,11 @@ ui/                   Giao diện: HTML + CSS + ES module thuần (không bundle
 - **Dữ liệu tự tạo**: danh sách lớp + thống kê lượt chơi của màn Trò chơi nằm ở
   `data/games-v1.json` (ghi qua `hub_get`/`hub_set`, khoá bị chặn ký tự lạ), **đăng xuất không xoá**
   vì đăng xuất chỉ dọn `cache/`.
+- **Thẻ Mã QR**: hai lib QR được vendor nguyên văn trong `ui/js/vendor/` (jsQR 1.4.0 **Apache-2.0**,
+  qrcode-generator 1.4.4 MIT) vì CSP `script-src 'self'` chặn CDN. Window đặt `dragDropEnabled: false`
+  để DOM nhận được `dataTransfer.files` — hệ quả là app phải tự chặn thả tệp ở những chỗ khác, xem
+  `bindShell()` trong `ui/js/app.js`. Library chỉ giải/mã hoá, phần art tự vẽ nên tái tạo được từ seed.
+  Ảnh không ghi xuống đĩa và không rời máy; chỉ chuỗi giải được vào `data/qr-v1.json` (kèm tham số art).
 - **Ảnh nhân vật Trò chơi**: PNG gốc 1024 px (ImageGen, chủ đề "nhà khoa học nhí") nằm ngoài repo;
   `python3 scripts/make-game-art.py` cắt lưới 3×3 thành 9 avatar, đổi nền navy sang tím sẫm cho khớp
   `--md-surface` rồi nén WebP vào `ui/assets/` (~180 KB, nhúng thẳng vào binary). Vì `frontendDist`

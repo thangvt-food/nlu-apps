@@ -2,6 +2,7 @@ mod commands;
 mod dkmh;
 mod error;
 mod ics;
+mod qr;
 mod services;
 mod store;
 mod update;
@@ -30,6 +31,7 @@ pub fn run() {
             commands::clear_cache,
             commands::hub_get,
             commands::hub_set,
+            commands::save_qr_png,
             commands::update_check,
             commands::restart_app,
             commands::register_section,
