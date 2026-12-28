@@ -40,7 +40,7 @@ const g = {
     run: 0,
     angle: 0,
     spinning: false,
-    wheel: { excluded: [], winner: "", history: [] },
+    wheel: { excluded: [], winner: "" },
     groups: { result: null, note: "" },
     tasks: { result: null },
     draw: { order: [], shown: 0, coin: "", coinLog: [], dice: [] },
@@ -107,11 +107,6 @@ export default {
                 saveHub();
                 return ctx.reload({ transition: "none" });
             }
-            if (act === "gc-toggle") {
-                hub.settings.excludePicked = Boolean(root.querySelector("[data-field='excludePicked']")?.checked);
-                saveHub();
-                return ctx.reload({ transition: "none" });
-            }
             if (act === "gc-step") return stepNumber(ctx, element.dataset.key, Number(element.dataset.by));
             if (act === "gc-split") return makeGroups(ctx, root);
             if (act === "gc-clear-groups") {
@@ -147,6 +142,12 @@ export default {
         root.oninput = (event) => {
             const field = event.target.dataset.field;
             if (!field) return;
+            // Checkbox: đọc `checked`, đổi lựa chọn thì vẽ lại vì số ô trên bánh xe thay đổi.
+            if (field === "excludePicked") {
+                hub.settings.excludePicked = event.target.checked;
+                saveHub();
+                return ctx.reload({ transition: "none" });
+            }
             const value = event.target.value;
             if (field === "roster" || field === "tasks") {
                 currentList()[field] = value;
@@ -167,7 +168,7 @@ function resetResults() {
     g.groups.result = null;
     g.groups.note = "";
     g.tasks.result = null;
-    g.wheel = { excluded: [], winner: "", history: [] };
+    g.wheel = { excluded: [], winner: "" };
     g.draw = { order: [], shown: 0, coin: "", coinLog: [], dice: [] };
     g.angle = 0;
 }
@@ -344,7 +345,7 @@ function wheelPage() {
                             ${pool.length < 2 ? safe("disabled") : safe("")}>
                             ${icon("refresh", 15)}${g.spinning ? "Đang quay…" : pool.length ? "Quay" : "Cần thêm ít nhất 2 người"}
                         </button>
-                        <label class="check" style="margin-top:10px" data-act="gc-toggle">
+                        <label class="check" style="margin-top:10px" title="Bỏ chọn nếu muốn một người trúng nhiều lần">
                             <input type="checkbox" data-field="excludePicked" ${hub.settings.excludePicked ? safe("checked") : safe("")} />
                             <span>Đã quay thì loại khỏi lần sau</span>
                         </label>
@@ -425,7 +426,10 @@ function wheelSvg(items) {
         const y0 = CY + RADIUS * Math.sin(a0);
         const x1 = CX + RADIUS * Math.cos(a1);
         const y1 = CY + RADIUS * Math.sin(a1);
-        const path = `M${CX},${CY} L${x0.toFixed(2)},${y0.toFixed(2)} A${RADIUS},${RADIUS} 0 ${seg > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z`;
+        // n = 1 thì cung tròn suy biến (điểm đầu = điểm cuối) → vẽ hình tròn đầy.
+        const path = n === 1
+            ? `M${CX},${CY - RADIUS} A${RADIUS},${RADIUS} 0 1 1 ${CX - 0.01},${CY - RADIUS} Z`
+            : `M${CX},${CY} L${x0.toFixed(2)},${y0.toFixed(2)} A${RADIUS},${RADIUS} 0 ${seg > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z`;
         const mid = ((index + 0.5) * seg - 90) * (Math.PI / 180);
         const lx = CX + RADIUS * 0.62 * Math.cos(mid);
         const ly = CY + RADIUS * 0.62 * Math.sin(mid);
@@ -516,7 +520,6 @@ function finishSpin(name, ctx, aborted) {
     if (aborted) return;
     g.wheel.winner = name;
     if (hub.settings.excludePicked && !g.wheel.excluded.includes(name)) g.wheel.excluded.push(name);
-    g.wheel.history = [name, ...g.wheel.history].slice(0, 8);
     toast(`Bánh xe gọi: ${name}`, "ok", 2600);
     ctx.reload({ transition: "none" });
 }
