@@ -25,6 +25,20 @@ runs:
       with:
         workspaces: src-tauri -> target
 
+    - name: Check UI syntax
+      shell: bash
+      run: |
+        # ui/ không qua bundler nên một dấu `}` thiếu chỉ lộ ra khi app chạy. Đổi sang .mjs
+        # để node hiểu import/export là ES module; lib vendor là script classic nên soi thẳng.
+        fail=0
+        tmp="$(mktemp -d)"
+        for f in ui/js/*.js; do
+          cp "$f" "$tmp/$(basename "$f").mjs"
+          node --check "$tmp/$(basename "$f").mjs" || fail=1
+        done
+        for f in ui/js/vendor/*.js; do node --check "$f" || fail=1; done
+        exit $fail
+
     - name: Run Rust tests
       shell: bash
       run: cargo test --manifest-path src-tauri/Cargo.toml --lib
