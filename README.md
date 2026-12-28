@@ -9,7 +9,7 @@ cần Node/npm khi build**.
 
 Giao diện theo **Material 3 Expressive (Android native)**: nền tối tonal, màu nhấn
 lavender, navigation rail kiểu Android tablet, bo góc lớn, pill buttons, ripple và
-chuyển động shared-axis/spring; vẫn ưu tiên bàn phím (`Alt+1…8` chuyển mục, `Alt+D` dữ
+chuyển động shared-axis/spring; vẫn ưu tiên bàn phím (`Alt+1…9` chuyển mục, `Alt+D` dữ
 liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 
 ![Tổng quan](docs/screenshots/home.png)
@@ -26,6 +26,7 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | **Đánh giá** | **Khảo sát giảng viên** (đợt khảo sát, bộ câu hỏi, tự điền điểm & nộp hàng loạt có xác nhận, xem trước) và **Điểm rèn luyện DRL** (đăng nhập riêng, cấp điểm nhanh, bảng điểm chi tiết + sửa điểm, chấm theo MSSV chia 7 nhóm). |
 | **Dịch vụ** | **NLS**: Việc làm, Đồ thất lạc, GPLX 2 bánh (native, công khai); Nhà trọ, Giấy xác nhận, Cập nhật thông tin, Lịch sử đăng ký mở trong cửa sổ NLS ngay trong app để giữ phiên Google. |
 | **Học vụ** | Port từ cổng DKMH chính thức: **Học phí** (tổng hợp + chi tiết từng kỳ), **CTĐT** (môn theo học kỳ, đã đạt/đang học), **Môn tiên quyết**, **Thông báo**, **Lý lịch** (kèm địa chỉ), **Góp ý kiến** (xem + gửi). Tổng quan cũng có thẻ tín chỉ tích luỹ/tổng CTĐT, ĐRL, học phí còn nợ, cố vấn học tập, cảnh báo học vụ. |
+| **Trò chơi** | Mini-game cho làm việc nhóm, chạy offline không cần đăng nhập: **Bánh xe may mắn** (quay có kết quả thật, loại người đã trúng), **Chia nhóm ngẫu nhiên** (theo số nhóm hoặc sĩ số mỗi nhóm), **Chia việc** (phát round-robin, lệch tối đa 1 việc), **Bốc thăm / đồng xu / xúc xắc**. Dán danh sách kiểu gì cũng tách được (một dòng/người, dấu phẩy, số thứ tự, bản xuất CSV/DRL), lưu tối đa 6 danh sách theo lớp. |
 
 | Thời khóa biểu | Bảng điểm |
 | --- | --- |
@@ -72,13 +73,15 @@ python3 scripts/make-promo.py render   # đọc docs/promo/voice + shots
 src-tauri/            Nhân Rust (không có Node ở bất kỳ bước build nào)
   src/dkmh.rs         Client HTTP tới cổng DKMH: đăng nhập, refresh token, các endpoint
   src/commands.rs     #[tauri::command], quản lý phiên, cache khi mất mạng, xuất .ics
-  src/store.rs        Lưu phiên/tài khoản (quyền 0600) và cache trong thư mục dữ liệu app
+  src/store.rs        Lưu phiên/tài khoản (quyền 0600), cache offline trong `cache/` và dữ
+                      liệu người dùng tạo trong `data/` — tất cả trong thư mục dữ liệu app
   src/ics.rs          Dựng file iCalendar (RFC 5545, VTIMEZONE Asia/Ho_Chi_Minh, gấp dòng 74 byte)
   src/error.rs        AppError { code, message } trả về cho webview
 ui/                   Giao diện: HTML + CSS + ES module thuần (không bundler)
   js/api.js           Cầu nối duy nhất sang Rust qua window.__TAURI__.core.invoke
   js/sample.js        Dữ liệu mẫu tự sinh (tên môn/giảng viên đều giả định)
-  js/view-*.js        Tám màn hình
+  js/games-core.js    Logic thuần của màn Trò chơi: tách danh sách, RNG đều, chia nhóm/việc, lưu đĩa
+  js/view-*.js        Chín màn hình
 .github/workflows/    Build đa nền tảng + phát hành GitHub Release công khai
 ```
 
@@ -86,6 +89,8 @@ ui/                   Giao diện: HTML + CSS + ES module thuần (không bundle
   Mọi request đi qua `Bearer` token; khi gặp 401/403 sẽ tự refresh rồi thử lại một lần.
 - **Offline**: mỗi payload thành công được ghi vào `cache/<khoá>.json`; khi cổng đào tạo
   lỗi hoặc bảo trì, màn hình hiển thị bản lưu kèm thời điểm.
+- **Dữ liệu tự tạo**: danh sách lớp của màn Trò chơi nằm ở `data/games-v1.json` (ghi qua
+  `hub_get`/`hub_set`, khoá bị chặn ký tự lạ), **đăng xuất không xoá** vì đăng xuất chỉ dọn `cache/`.
 - **Cổng mặc định**: `https://dkmh.hcmuaf.edu.vn`; có thể đổi bằng biến môi trường
   `NLU_BASE_URL` khi cần thử với cổng khác.
 - **Bảo mật**: webview không bao giờ nhận mật khẩu; mật khẩu chỉ được lưu (nếu người dùng
@@ -116,7 +121,7 @@ cargo tauri build        # kết quả trong src-tauri/target/release/bundle/
 
 | Phím | Tác dụng |
 | --- | --- |
-| `Alt+1` … `Alt+8` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn / Đánh giá / Dịch vụ / Học vụ |
+| `Alt+1` … `Alt+9` | Chuyển nhanh Tổng quan / TKB / Bảng điểm / Lịch thi / Đăng ký môn / Đánh giá / Dịch vụ / Học vụ / Trò chơi |
 | `Alt+D` | Bật/tắt chế độ dữ liệu mẫu |
 | `Alt+M` | Đổi Lưới / Danh sách trong Thời khóa biểu |
 | `Esc` | Đóng panel chi tiết |
@@ -153,6 +158,8 @@ git push origin v0.1.0
 ## Phạm vi & lưu ý
 
 - Chế độ demo chỉ có dữ liệu mẫu cho các màn học vụ; **Đánh giá** và **Dịch vụ cần kết nối thật**.
+- Ngược lại, màn **Trò chơi** không gọi bất kỳ cổng nào: dùng được khi chưa đăng nhập, khi mất
+  mạng, và cũng không gửi danh sách tên của lớp đi đâu cả.
 - Ghi danh/huỷ môn (DKMH), nộp khảo sát (zms), lưu điểm rèn luyện (DRL) là thao tác **ghi thật** lên
   hệ thống của trường, luôn có hộp thoại xác nhận trước khi gửi.
 - DRL dùng tài khoản riêng của `dgrl.hcmuaf.edu.vn`; phiên DRL chỉ lưu trong bộ nhớ tạm.

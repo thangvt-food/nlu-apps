@@ -2488,3 +2488,124 @@ kbd {
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================== Trò chơi nhóm ============================== */
+.wheel-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.wheel-mount {
+    display: grid;
+    place-items: center;
+}
+
+.wheel-svg {
+    width: min(300px, 100%);
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.42));
+}
+
+.wheel-pot {
+    will-change: transform;
+}
+
+.wheel-seg {
+    stroke: var(--md-surface);
+    stroke-width: 1.4;
+}
+
+.wheel-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    pointer-events: none;
+}
+
+.wheel-rim {
+    fill: none;
+    stroke: var(--md-outline-variant);
+    stroke-width: 2;
+}
+
+.wheel-needle {
+    fill: var(--md-primary);
+    stroke: var(--md-surface);
+    stroke-width: 1.2;
+}
+
+.wheel-hub {
+    fill: var(--md-surface-container-highest);
+    stroke: var(--md-outline-variant);
+    stroke-width: 1.4;
+}
+
+.wheel-hub-dot {
+    fill: var(--md-primary);
+}
+
+.wheel-controls {
+    display: flex;
+    flex-direction: column;
+}
+
+.wheel-winner {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--sc, var(--md-primary));
+    word-break: break-word;
+}
+
+/* subjectStyle() đặt --sc/--sc-soft; thẻ kết quả dùng lại làm vạch màu bên trái. */
+.gcard {
+    border-left: 4px solid var(--sc, var(--md-primary));
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.stepper .input {
+    width: 64px;
+    text-align: center;
+}
+
+.pill-list {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    gap: 4px;
+}
+
+.pill-list .row {
+    padding: 7px 4px;
+}
+
+.draw-big {
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    margin: 10px 0;
+    color: var(--md-primary);
+}
+
+.die-face {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+/* body đặt user-select: none — tên và kết quả phải bôi đen để copy sang chat được. */
+.selectable {
+    user-select: text;
+}
+
+@media (max-width: 900px) {
+    .wheel-svg {
+        width: min(260px, 100%);
+    }
+}

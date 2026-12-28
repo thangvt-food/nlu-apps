@@ -29,13 +29,16 @@ pub struct Credentials {
 pub struct Store {
     root: PathBuf,
     cache: PathBuf,
+    data: PathBuf,
 }
 
 impl Store {
     pub fn new(root: PathBuf) -> io::Result<Self> {
         let cache = root.join("cache");
+        let data = root.join("data");
         fs::create_dir_all(&cache)?;
-        Ok(Self { root, cache })
+        fs::create_dir_all(&data)?;
+        Ok(Self { root, cache, data })
     }
 
     fn write_private(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -59,6 +62,16 @@ impl Store {
     }
     fn cred_path(&self) -> PathBuf {
         self.root.join("account.json")
+    }
+
+    fn data_path(&self, key: &str) -> io::Result<PathBuf> {
+        if !is_safe_key(key) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Tên khoá dữ liệu không hợp lệ.",
+            ));
+        }
+        Ok(self.data.join(format!("{key}.json")))
     }
 
     pub fn load_session(&self) -> Option<Session> {
@@ -113,9 +126,80 @@ impl Store {
     pub fn cache_dir(&self) -> &Path {
         &self.cache
     }
+
+    /// Dữ liệu người dùng tạo trong app (danh sách lớp, cấu hình trò chơi) — **không** nằm
+    /// trong `cache/` vì đăng xuất xoá toàn bộ cache.
+    pub fn read_data(&self, key: &str) -> io::Result<Option<Value>> {
+        Ok(read_json(&self.data_path(key)?))
+    }
+
+    pub fn write_data(&self, key: &str, value: &Value) -> io::Result<()> {
+        let path = self.data_path(key)?;
+        self.write_private(&path, &serde_json::to_vec(value).unwrap_or_default())
+    }
+}
+
+/// Khoá đến từ webview nên phải chặn đường dẫn `../`; bảng từ [a-z0-9-] đủ cho mọi khoá cần dùng.
+fn is_safe_key(key: &str) -> bool {
+    let bytes = key.as_bytes();
+    !bytes.is_empty()
+        && bytes.len() <= 40
+        && bytes.iter().enumerate().all(|(index, &byte)| {
+            byte.is_ascii_lowercase()
+                || byte.is_ascii_digit()
+                || (byte == b'-' && index > 0)
+        })
 }
 
 fn read_json<T: for<'de> Deserialize<'de>>(path: &Path) -> Option<T> {
     let text = fs::read_to_string(path).ok()?;
     serde_json::from_str(&text).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn temp_store(tag: &str) -> Store {
+        let root = std::env::temp_dir().join(format!("nlu-hub-store-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        Store::new(root.clone()).expect("tạo được thư mục dữ liệu tạm")
+    }
+
+    #[test]
+    fn du_liu_tr_choi_song_sau_khi_xoa_cache() {
+        let store = temp_store("keep");
+        store
+            .write_data("games-v1", &json!({ "roster": "Nguyễn Văn An" }))
+            .unwrap();
+        store.write_cache("tkb", &json!({ "ok": true }));
+
+        store.clear_cache();
+
+        let kept = store.read_data("games-v1").unwrap();
+        assert_eq!(kept, Some(json!({ "roster": "Nguyễn Văn An" })));
+        assert!(store.read_cache("tkb").is_none());
+        let _ = fs::remove_dir_all(store.root);
+    }
+
+    #[test]
+    fn khoa_xau_bi_tu_choi() {
+        let store = temp_store("keys");
+        for key in ["", "../session", "games v1", "GAMES", "a..b", "-lead", &"x".repeat(41)] {
+            assert!(store.write_data(key, &json!(1)).is_err(), "phải chặn khoá {key:?}");
+            assert!(store.read_data(key).is_err(), "phải chặn khoá {key:?}");
+        }
+        assert!(store.write_data("games-v2", &json!(1)).is_ok());
+        let _ = fs::remove_dir_all(store.root);
+    }
+
+    #[test]
+    fn file_hong_tra_ve_khong_khong_phai_loi() {
+        let store = temp_store("corrupt");
+        store.write_data("games-v1", &json!({ "a": 1 })).unwrap();
+        fs::write(store.data.join("games-v1.json"), "{ không phải json").unwrap();
+        assert_eq!(store.read_data("games-v1").unwrap(), None);
+        let _ = fs::remove_dir_all(store.root);
+    }
 }

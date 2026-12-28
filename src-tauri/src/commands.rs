@@ -428,6 +428,41 @@ pub async fn clear_cache(state: tauri::State<'_, AppState>) -> Result<bool> {
     Ok(true)
 }
 
+/// Khoá chung cho dữ liệu người dùng tự tạo trong app. Schema nằm hết bên UI nên thêm trường
+/// mới không cần bản phát hành Rust.
+const HUB_MAX_BYTES: usize = 256 * 1024;
+
+#[tauri::command]
+pub async fn hub_get(state: tauri::State<'_, AppState>, key: String) -> Result<Value> {
+    let value = state
+        .store
+        .read_data(&key)
+        .map_err(|e| AppError::new("storage", format!("Không đọc được dữ liệu: {e}")))?;
+    Ok(value.unwrap_or(Value::Null))
+}
+
+#[tauri::command]
+pub async fn hub_set(
+    state: tauri::State<'_, AppState>,
+    key: String,
+    value: Value,
+) -> Result<bool> {
+    let size = serde_json::to_string(&value)
+        .map(|text| text.len())
+        .unwrap_or(usize::MAX);
+    if size > HUB_MAX_BYTES {
+        return Err(AppError::new(
+            "storage",
+            "Dữ liệu trò chơi vượt quá 256 KB — hãy bớt danh sách đã lưu.",
+        ));
+    }
+    state
+        .store
+        .write_data(&key, &value)
+        .map_err(|e| AppError::new("storage", format!("Không lưu được dữ liệu: {e}")))?;
+    Ok(true)
+}
+
 fn export_path(store: &Store, hoc_ky: &str) -> Result<PathBuf> {
     let target = download_dir().unwrap_or_else(|| store.cache_dir().to_path_buf());
     let _ = std::fs::create_dir_all(&target);

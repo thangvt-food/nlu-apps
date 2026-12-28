@@ -25,6 +25,8 @@ pub fn run() {
             commands::fetch_registration,
             commands::export_ics,
             commands::clear_cache,
+            commands::hub_get,
+            commands::hub_set,
             commands::register_section,
             commands::survey_forms,
             commands::survey_questions,

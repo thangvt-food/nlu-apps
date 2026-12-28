@@ -59,6 +59,11 @@ export const nlsFetch = (origin, path, method, form) => call("nls_fetch", { orig
 export const openExternal = (url) => call("open_external", { url });
 export const openNlsWindow = (path) => call("open_nls_window", { path: path ?? null });
 
+/* Dữ liệu do người dùng tạo trong app (danh sách lớp, cấu hình trò chơi) — sống độc lập
+   với phiên DKMH, đăng xuất không xoá. */
+export const hubGet = (key) => call("hub_get", { key });
+export const hubSet = (key, value) => call("hub_set", { key, value });
+
 /* Cổng DKMH chính thức: học vụ & tiện ích */
 export const studentDashboard = () => call("student_dashboard");
 export const fetchNotices = () => call("notices");
