@@ -3,6 +3,7 @@
    Chạy hoàn toàn máy cục bộ, không cần đăng nhập DKMH. Logic + lưu ở games-core.js.
    ========================================================================== */
 import { dialog, openSheet, toast } from "./ui.js";
+import { audioOutput, hasBridge } from "./api.js";
 import { avatar, CAST_SIZE, castOf, castSrc } from "./cast.js";
 import { html, icon, reduceMotion, safe, subjectStyle } from "./util.js";
 import { sfx } from "./sfx.js";
@@ -59,6 +60,25 @@ const stamp = () => performance.now();
  */
 const fresh = (at) => at > 0 && performance.now() - at < 2600;
 
+/* Máy không có đường ra âm thanh thì nói rõ ở nút loa thay vì để người dùng đoán mò.
+   Probe một lần mỗi phiên: `gst-inspect-1.0` chạy ~50 ms, gọi lại mỗi lần vẽ là lãng phí. */
+let audioProbed = false;
+let audioBlocked = false;
+
+function probeAudio(ctx) {
+    if (audioProbed || !hasBridge) return;
+    audioProbed = true;
+    audioOutput()
+        .then((state) => {
+            if (state !== "missing") return;
+            audioBlocked = true;
+            ctx.reload({ transition: "none" });
+        })
+        .catch(() => {
+            audioProbed = false;
+        });
+}
+
 const RADIUS = 146;
 const CX = 150;
 const CY = 150;
@@ -77,6 +97,7 @@ export default {
         flushHub();
         armExitFlush();
         ctx.subtitle = "Bánh xe · chia nhóm · chia việc — chạy offline";
+        probeAudio(ctx);
         if (g.sub === "wheel") return subShell("Bánh xe may mắn", wheelPage());
         if (g.sub === "groups") return subShell("Chia nhóm ngẫu nhiên", groupsPage());
         if (g.sub === "tasks") return subShell("Chia việc cho nhóm", tasksPage());
@@ -247,11 +268,19 @@ function toggleSound(ctx) {
 }
 
 /** Nút loa: mặc định bật, lưu cùng các thiết kế khác của hub. */
+const AUDIO_HINT =
+    "Máy thiếu GStreamer autoaudiosink (gói gst-plugins-good trên Arch) nên trò chơi không kêu, dù nút loa đang bật.";
+
 function soundButton() {
     const on = hub.settings.sound !== false;
     const label = on ? "Tắt âm thanh" : "Bật âm thanh";
-    return html`<button class="btn btn-sm ${on ? "" : "btn-quiet"}" data-act="gc-sound"
-        title="${label}" aria-label="${label}">${icon(on ? "vol" : "volOff", 15)}<span>Âm thanh</span></button>`;
+    return html`<span class="snd-wrap">
+        <button class="btn btn-sm ${on ? "" : "btn-quiet"}" data-act="gc-sound"
+            title="${audioBlocked ? AUDIO_HINT : label}" aria-label="${label}">${icon(on ? "vol" : "volOff", 15)}<span>Âm thanh</span></button>
+        ${on && audioBlocked
+            ? html`<span class="sfx-hint" title="${AUDIO_HINT}">${icon("alert", 13)}<span>Thiếu bộ phát âm thanh</span></span>`
+            : ""}
+    </span>`;
 }
 
 /* ----------------------------------- Hub ----------------------------------- */
@@ -742,6 +771,7 @@ function doSpin(ctx, root) {
     // Đạo hàm của easing bậc 4: tốc độ (deg/ms) ở đầu vòng quay, dùng cho kim + tick.
     const speed0 = ((finish - g.angle) * 4) / duration;
     let lastFace = 0;
+    let nearFired = false;
     const step = (now) => {
         if (token !== g.run || !pot.isConnected) {
             g.spinning = false;
@@ -759,6 +789,10 @@ function doSpin(ctx, root) {
         }
         const bend = Math.min(12, speed0 * (1 - t) ** 3 * 6);
         needle?.setAttribute("transform", `rotate(${(-bend).toFixed(1)} ${CX} 1)`);
+        if (!nearFired && t > 0.78) {
+            nearFired = true;
+            sfx.near();
+        }
         sfx.tick(angle, seg);
         if (t < 1) {
             requestAnimationFrame(step);

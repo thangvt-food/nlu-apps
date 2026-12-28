@@ -18,6 +18,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_status,
+            commands::audio_output,
             commands::login,
             commands::logout,
             commands::set_auto_relogin,

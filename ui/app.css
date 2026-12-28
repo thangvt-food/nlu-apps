@@ -2959,6 +2959,29 @@ kbd {
     mask: linear-gradient(#000 0 38%, transparent 94%);
 }
 
+/* Máy thiếu GStreamer autoaudiosink: nói rõ ở nút loa thay vì im lặng. */
+.snd-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.sfx-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--md-tertiary);
+    background: var(--md-tertiary-container);
+    box-shadow: inset 0 0 0 1px rgba(239, 184, 200, 0.2);
+}
+.sfx-hint svg {
+    flex: none;
+}
+
 /* Dải huy hiệu: chuỗi ngày + mốc lượt chơi. */
 .badge-row {
     display: flex;

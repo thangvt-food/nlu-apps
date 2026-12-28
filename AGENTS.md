@@ -29,6 +29,12 @@
 
 ## Âm thanh
 
-- WebKitGTK chỉ phát được khi có GStreamer `autoaudiosink` (thuộc `gst-plugins-good`).
-  Thiếu thì app im lặng và in `GStreamer element autoaudiosink not found.` ra stderr — không phải
-  lỗi code. Muốn cài/upgrade gói hệ thống: hỏi trước, không tự chạy `sudo`.
+- WebKitGTK chỉ phát được khi có GStreamer `autoaudiosink`; gói cung cấp đã xác minh bằng cách giải
+  nén package: `gst-plugins-good` → `usr/lib/gstreamer-1.0/libgstautodetect.so`.
+  Thiếu thì app im lặng và in `GStreamer element autoaudiosink not found. Please install it` ra
+  stderr — không phải lỗi code.
+- Máy dev cũng **không có decoder audio nào** (`vorbisdec`, `mpg123audiodec`, `wavparse` đều missing),
+  nên đừng đổ lỗi âm thanh cho việc thiếu asset; âm tổng hợp Web Audio chỉ cần đúng một gói trên.
+  App tự probe `gst-inspect-1.0 autoaudiosink` và hiện chip "Thiếu bộ phát âm thanh" cạnh nút loa.
+- Muốn cài/upgrade gói hệ thống: hỏi trước, không tự chạy `sudo`. Lệnh cho máy dev:
+  `sudo pacman -S gst-plugins-good` (gói thường đã nằm sẵn trong `/home/pacman-cache`).

@@ -211,6 +211,32 @@ pub async fn app_status(state: tauri::State<'_, AppState>) -> Result<Value> {
     Ok(session_view(&state, guard.as_ref()))
 }
 
+/// WebKitGTK chỉ phát được âm thanh khi GStreamer có `autoaudiosink` (thuộc
+/// `gst-plugins-good`). Thiếu thì mọi hiệu ứng trò chơi im lặng mà webview không báo lỗi,
+/// nên hỏi thẳng registry một lần để UI gợi ý đúng gói thay vì để người dùng đoán.
+#[tauri::command]
+pub async fn audio_output() -> String {
+    if !cfg!(target_os = "linux") {
+        return "ok".to_string();
+    }
+    let probe = tokio::task::spawn_blocking(|| {
+        std::process::Command::new("gst-inspect-1.0")
+            .arg("autoaudiosink")
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+    })
+    .await;
+    match probe {
+        Ok(Ok(status)) if status.success() => "ok",
+        Ok(Ok(_)) => "missing",
+        // Không có `gst-inspect-1.0` thì chịu, đừng báo sai là thiếu gói.
+        _ => "unknown",
+    }
+    .to_string()
+}
+
 #[tauri::command]
 pub async fn login(
     state: tauri::State<'_, AppState>,

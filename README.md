@@ -203,9 +203,17 @@ Cần biết:
 - Chế độ demo chỉ có dữ liệu mẫu cho các màn học vụ; **Đánh giá** và **Dịch vụ cần kết nối thật**.
 - Ngược lại, màn **Trò chơi** không gọi bất kỳ cổng nào: dùng được khi chưa đăng nhập, khi mất
   mạng, và cũng không gửi danh sách tên của lớp đi đâu cả.
-- Âm thanh Trò chơi do webview tự tổng hợp (Web Audio). Trên Linux, WebKit phát qua GStreamer
-  `autoaudiosink` — máy thiếu `gst-plugins-good` thì app vẫn chạy bình thường nhưng **không kêu**
-  (không có lỗi nào hiện ra). Bắt đầu bằng gói `gst-plugins-good` rồi bật lại nút loa.
+- Âm thanh Trò chơi do webview tự tổng hợp (Web Audio) — repo không chứa file `.mp3`/`.ogg` nào.
+  Trên Linux, WebKit phát qua GStreamer `autoaudiosink` (thuộc `gst-plugins-good`); máy thiếu gói
+  này thì app vẫn chạy bình thường nhưng **không kêu**. Nhân Rust kiểm `gst-inspect-1.0 autoaudiosink`
+  một lần rồi gắn bảng **Thiếu bộ phát âm thanh** cạnh nút loa, không để người dùng đoán.
+  Không nhúng sample tải từ nguồn free vì máy đó cũng chưa có luôn bộ giải mã
+  (`vorbisdec`, `mpg123audiodec`, `wavparse` đều không có) — âm tổng hợp chỉ cần đúng một gói.
+
+  ```bash
+  sudo pacman -S gst-plugins-good    # Arch/CachyOS
+  sudo apt install libgstreamer-plugins-good1.0-0   # Debian/Ubuntu
+  ```
 - Ghi danh/huỷ môn (DKMH), nộp khảo sát (zms), lưu điểm rèn luyện (DRL) là thao tác **ghi thật** lên
   hệ thống của trường, luôn có hộp thoại xác nhận trước khi gửi.
 - DRL dùng tài khoản riêng của `dgrl.hcmuaf.edu.vn`; phiên DRL chỉ lưu trong bộ nhớ tạm.

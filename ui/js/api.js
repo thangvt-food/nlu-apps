@@ -27,6 +27,8 @@ async function call(command, args) {
 }
 
 export const appStatus = () => call("app_status");
+/** "ok" | "missing" | "unknown" — máy thiếu GStreamer autoaudiosink thì trò chơi không kêu. */
+export const audioOutput = () => call("audio_output");
 export const login = (username, password, remember) => call("login", { username, password, remember });
 export const logout = () => call("logout");
 export const setAutoRelogin = (enabled) => call("set_auto_relogin", { enabled });
