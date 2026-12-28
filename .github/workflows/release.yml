@@ -72,8 +72,10 @@ jobs:
           include-hidden-files: true
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
+    # Runner macOS đôi khi hết chỗ và bị GitHub huỷ cả job trước khi chạy bước nào. Thà phát hành
+    # phần Linux/Windows rồi bổ sung macOS ở lần chạy lại còn hơn là không có bản nào để cập nhật.
+    if: always() && startsWith(github.ref, 'refs/tags/v')
     name: Publish release
     runs-on: ubuntu-22.04
     steps:
