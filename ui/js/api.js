@@ -67,6 +67,19 @@ export const hubSet = (key, value) => call("hub_set", { key, value });
 /* Bản mới trên GitHub Releases — request đi từ Rust nên CSP của webview không liên quan. */
 export const updateCheck = (force) => call("update_check", { force: Boolean(force) });
 
+/* Tự cập nhật: plugin `updater` của Tauri. Repo không có bundler JS nên gọi thẳng lệnh IPC.
+   `rid` là handle phía Rust cho bản cập nhật mà `check` vừa trả về. */
+const core = window.__TAURI__?.core;
+
+function eventChannel(handler) {
+    if (core?.Channel) return new core.Channel(handler);
+    return core?.transformCallback ? core.transformCallback(handler) : handler;
+}
+
+export const updaterCheck = () => call("plugin:updater|check", {});
+export const updaterInstall = (rid, onEvent) => call("plugin:updater|download_and_install", { rid, onEvent: eventChannel(onEvent) });
+export const restartApp = () => call("restart_app");
+
 /* Cổng DKMH chính thức: học vụ & tiện ích */
 export const studentDashboard = () => call("student_dashboard");
 export const fetchNotices = () => call("notices");

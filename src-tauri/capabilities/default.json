@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Quyền mặc định cho cửa sổ chính của NLU Hub",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "updater:default"]
 }

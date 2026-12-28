@@ -2,7 +2,7 @@
    app.js — vỏ ứng dụng: điều hướng, phiên đăng nhập, chế độ dữ liệu mẫu.
    Mọi lời gọi mạng đi qua api.js → Rust; ở đây chỉ quản lý giao diện.
    ========================================================================== */
-import { appStatus, data, forgetAll, hasBridge, login, logout, openExternal, updateCheck } from "./api.js";
+import { appStatus, data, forgetAll, hasBridge, login, logout, openExternal, restartApp, updateCheck, updaterCheck, updaterInstall } from "./api.js";
 import { sampleExams, sampleGrades, sampleRegistration, sampleStatus, sampleTkb } from "./sample.js";
 import { closeSheet, dialog, initRipple, openSheet, toast } from "./ui.js";
 import { $, $$, html, icon, initials, render } from "./util.js";
@@ -245,15 +245,50 @@ function openUpdateSheet() {
         `Bản đang dùng ${info.current} · phát hành trên GitHub`,
         html`<div class="rich-html">${releaseNotes(info.notes)}</div>
             <div class="banner" style="margin-top:12px">
-                ${icon("info", 15)}App không tự tải cũng không tự ghi đè — bạn cài bản mới rồi mở lại là xong.
+                ${icon("info", 15)}<span data-up-note>App tự tải và cài bản mới — bản ký trên GitHub nên không có tệp lạ cài vào máy.</span>
             </div>
             <div class="filter-row" style="padding-top:12px">
-                <a class="btn btn-primary" data-external="${info.url}" href="${info.url}">
-                    ${icon("download", 15)}Mở trang tải
-                </a>
+                <button class="btn btn-primary" data-up-install>${icon("download", 15)}Cập nhật lên ${info.tag}</button>
+                <a class="btn btn-quiet" data-external="${info.url}" href="${info.url}">Mở trang tải</a>
                 <button class="btn btn-quiet" data-sheet-close>Đóng</button>
             </div>`,
     );
+
+    const sheet = $("#sheet");
+    const note = sheet?.querySelector("[data-up-note]");
+    const button = sheet?.querySelector("[data-up-install]");
+    if (!note || !button) return;
+
+    button.onclick = async () => {
+        button.disabled = true;
+        let got = 0;
+        let total = 0;
+        try {
+            const update = await updaterCheck();
+            if (!update) {
+                note.textContent = "Không còn bản mới nào để tải — bạn đang dùng bản mới nhất.";
+                button.disabled = false;
+                return;
+            }
+            note.textContent = "Đang tải bản mới…";
+            await updaterInstall(update.rid, (event) => {
+                if (event.event === "Started") total = event.data?.contentLength || 0;
+                else if (event.event === "Progress") {
+                    got += event.data?.chunkLength || 0;
+                    note.textContent = total
+                        ? `Đang tải bản mới — ${Math.min(99, Math.round((got / total) * 100))}%`
+                        : `Đang tải bản mới — ${(got / 1048576).toFixed(1)} MB`;
+                } else if (event.event === "Finished") note.textContent = "Đang cài bản mới…";
+            });
+            note.textContent = "Đã cài xong. Mở lại app để dùng bản mới.";
+            render(button, html`${icon("refresh", 15)}Mở lại ngay`);
+            button.disabled = false;
+            button.onclick = () => restartApp();
+        } catch (error) {
+            note.textContent = `Không cập nhật tự động được: ${error?.message || error}. Bạn mở trang tải rồi cài tay nhé.`;
+            button.disabled = false;
+        }
+    };
 }
 
 /* -------------------------------- Điều hướng -------------------------------- */

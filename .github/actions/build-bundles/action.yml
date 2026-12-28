@@ -51,6 +51,7 @@ runs:
       run: cargo tauri build
 
     # Không gom các AppImage công cụ (linuxdeploy-*.AppImage) vào release.
+    # *.sig: chữ ký minisign cho updater; *.app.tar.gz: gói mà updater dùng trên macOS.
     - name: Collect bundles
       shell: bash
       run: |
@@ -61,6 +62,8 @@ runs:
           -name '*.msi' -o \
           -name '*.exe' -o \
           -name '*.dmg' -o \
+          -name '*.sig' -o \
+          -name '*.app.tar.gz' -o \
           \( -name '*.AppImage' ! -name 'linuxdeploy*' \) -o \
           -path '*/pacman/*.tar.gz' -o \
           -path '*/pacman/PKGBUILD' -o \

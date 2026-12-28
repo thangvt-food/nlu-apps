@@ -147,35 +147,47 @@ Workflow `.github/workflows/release.yml`:
   - `arch-package/`: `PKGBUILD`, `.SRCINFO`, `*.tar.gz` (~2.7 MB) — dựng gói pacman bằng
     `makepkg -si` trên CachyOS/Arch.
 - **Phát hành chính thức** (push tag `v*`): build thêm Windows (`.msi`, `.exe`) và
-  macOS (`.dmg`), cùng đủ gói Linux (`.deb`, `.rpm`, `.AppImage`, gói pacman), sau đó đăng
-  tất cả lên **GitHub Release công khai**:
+  macOS (`.dmg`), cùng đủ gói Linux (`.deb`, `.rpm`, `.AppImage`, gói pacman), sau đó gom vào
+  một **GitHub Release công khai** kèm `latest.json` — tệp manifest mà app đọc để tự cập nhật.
 
 ```bash
 # Cập nhật version trong src-tauri/tauri.conf.json + src-tauri/Cargo.toml, sau đó:
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
-### Tự kiểm tra bản mới
+### Tự cập nhật từ GitHub Releases
 
 Mỗi lần mở app (và tối đa một lần mỗi 24 giờ), nhân Rust gọi
 `api.github.com/repos/thangvt-food/nlu-apps/releases/latest`, so `tag_name` với phiên bản đang chạy
 rồi lưu mốc kiểm tra vào `data/update-check.json`. Có bản mới thì thanh trên cùng hiện nút
-**Bản mới vX.Y.Z**; bấm vào sẽ xem ghi chú phát hành và mở trang tải bằng trình duyệt mặc định.
-**App không tự tải và không tự ghi đè chính mình** — mọi request đều đi từ Rust nên CSP của
-webview không cần mở thêm nguồn nào, lỗi mạng thì im lặng, không báo gì.
+**Bản mới vX.Y.Z**; bấm vào sẽ xem ghi chú và cập nhật luôn trong app, không phải tải tay.
 
-Bật cập nhật một chạm (tải + cài ngay trong app) cần thêm khoá ký, chưa làm vì phải có secret:
+Bấm **Cập nhật lên vX.Y.Z** thì:
 
-1. `cargo tauri signer generate -w ~/.tauri/nlu-hub.key`
-2. Public key → `plugins.updater.pubkey` trong `src-tauri/tauri.conf.json` (commit), private key +
-   password → GitHub Secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-3. `cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'` khi secret tồn tại,
-   đồng thời bước gom gói phải chép thêm `*.sig` và macOS cần target `app` để có `.app.tar.gz`.
-4. Thêm `tauri-plugin-updater` + capability `updater:default`; endpoint là chính URL release ở trên.
+1. `plugin:updater|check` tải `latest.json` từ release mới nhất và đối chiếu chữ ký minisign của
+   gói cài đặt với `pubkey` đã nhúng trong `src-tauri/tauri.conf.json`.
+2. `download_and_install` tải theo `%` rồi ghi đè đúng các tệp của app; không chạy tệp nào khác.
+3. Linux/macOS không tự mở lại sau khi cài, nên app gọi lệnh `restart_app` (`AppHandle::restart`).
 
-Updater chính thức chỉ cài được cho Windows (`.msi`/`.exe`), AppImage, DEB, RPM và macOS
-`.app.tar.gz` — ai cài bằng `makepkg -si` vẫn phải dùng trang phát hành.
+Cần biết:
+
+- **Trên Arch/CachyOS hãy chạy bản `.AppImage`.** Updater chỉ thay được tệp mà nó quản lý; nếu cài
+  bằng `makepkg -si` thì vẫn nâng cấp như cũ (`git pull` + `makepkg -si`), app sẽ báo không cập nhật
+  tự động được chứ không làm hỏng gói đang cài.
+- `cargo tauri build` cần hai GitHub Secrets `TAURI_SIGNING_PRIVATE_KEY` và
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Thiếu là build dừng ngay ở bước ký (`createUpdaterArtifacts`
+  đang bật). Job `build` truyền secret cho cả ba hệ điều hành, job `publish` gom `*.sig` và chạy
+  `.github/scripts/updater-manifest.py` để sinh `latest.json`.
+- Khoá ký nằm ở `~/.tauri/nlu-hub.key` cùng `~/.tauri/nlu-hub.password` (chmod 0600), public key
+  tương ứng đã commit trong `tauri.conf.json`. **Mất private key thì các bản sau không cập nhật được
+  trên máy đã cài bản cũ** — nhớ sao lưu; nếu buộc phải đổi khoá thì cập nhật `pubkey` và yêu cầu
+  người dùng cài tay lại một lần.
+- Tự cập nhật chạy với Windows `.msi`, Linux `.AppImage`, macOS `.app.tar.gz`; các gói còn lại
+  (`.deb`, `.rpm`, `.dmg`, gói pacman) vẫn chỉ để tải tay từ trang phát hành.
+- Mọi request cập nhật đi từ Rust nên CSP của webview không cần mở thêm nguồn nào; lỗi mạng thì im
+  lặng, không báo gì.
+
 
 ## Phạm vi & lưu ý
 

@@ -11,6 +11,7 @@ use tauri::Manager;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             app.manage(commands::AppState::build(&app.handle())?);
             Ok(())
@@ -29,6 +30,7 @@ pub fn run() {
             commands::hub_get,
             commands::hub_set,
             commands::update_check,
+            commands::restart_app,
             commands::register_section,
             commands::survey_forms,
             commands::survey_questions,

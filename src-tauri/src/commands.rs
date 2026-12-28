@@ -473,6 +473,12 @@ pub async fn update_check(
     crate::update::check(&state.store, force).await
 }
 
+/// Linux và macOS không tự mở lại sau khi cài bản mới, nên UI cần lệnh này để khởi động lại.
+#[tauri::command]
+pub fn restart_app(app: tauri::AppHandle) {
+    app.restart()
+}
+
 fn export_path(store: &Store, hoc_ky: &str) -> Result<PathBuf> {
     let target = download_dir().unwrap_or_else(|| store.cache_dir().to_path_buf());
     let _ = std::fs::create_dir_all(&target);
