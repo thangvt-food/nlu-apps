@@ -3348,7 +3348,7 @@ a.btn {
 /* --- Bộ tạo QR nghệ thuật --- */
 .qr-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 10px 14px;
     margin-top: 12px;
 }
@@ -3358,6 +3358,23 @@ a.btn {
     flex-direction: column;
     gap: 6px;
     min-width: 0;
+}
+
+/* Nút "Bo góc" dài hơn các nút khác nên hàng 5 tuỳ chọn tràn ô hẹp: trải cả dòng cho nó. */
+.qr-field-wide {
+    grid-column: 1 / -1;
+}
+
+.qr-field .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.qr-field .segmented button {
+    flex: 0 0 auto;
+    padding: 0 11px;
+    white-space: nowrap;
 }
 
 .qr-label {

@@ -807,7 +807,7 @@ function artCard() {
                 <textarea class="input textarea" data-field="qr-payload" rows="2"
                     placeholder="Nội dung mã — liên kết, số điện thoại, tấm danh thiếp… Để trống thì app dùng chuỗi mẫu có dấu tiếng Việt.">${a.payload}</textarea>
                 <div class="qr-grid">
-                    <div class="qr-field"><span class="qr-label">Nét ô</span>${seg("qr-shape", SHAPES, a.shape)}</div>
+                    <div class="qr-field qr-field-wide"><span class="qr-label">Nét ô</span>${seg("qr-shape", SHAPES, a.shape)}</div>
                     <div class="qr-field"><span class="qr-label">Ô định vị</span>${seg("qr-eye", EYES, a.eye)}</div>
                     <div class="qr-field"><span class="qr-label">Sửa lỗi</span>${seg("qr-ecc", ECC_LEVELS.map((key) => ({ key, label: key, title: `Mức sửa lỗi ${key}` })), a.ecc)}</div>
                     <div class="qr-field"><span class="qr-label">Cỡ ảnh</span>${seg("qr-size", SIZES.map((key) => ({ key, label: `${key}px` })), a.size)}</div>
