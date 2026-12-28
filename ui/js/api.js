@@ -64,6 +64,9 @@ export const openNlsWindow = (path) => call("open_nls_window", { path: path ?? n
 export const hubGet = (key) => call("hub_get", { key });
 export const hubSet = (key, value) => call("hub_set", { key, value });
 
+/* Bản mới trên GitHub Releases — request đi từ Rust nên CSP của webview không liên quan. */
+export const updateCheck = (force) => call("update_check", { force: Boolean(force) });
+
 /* Cổng DKMH chính thức: học vụ & tiện ích */
 export const studentDashboard = () => call("student_dashboard");
 export const fetchNotices = () => call("notices");

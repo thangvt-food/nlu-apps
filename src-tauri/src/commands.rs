@@ -463,6 +463,16 @@ pub async fn hub_set(
     Ok(true)
 }
 
+/// Bản mới trên GitHub Releases. `force = false` là lượt kiểm tra nền lúc khởi động
+/// (đọc cache, im lặng khi mạng lỗi); `true` là người dùng bấm tay nên phải báo rõ.
+#[tauri::command]
+pub async fn update_check(
+    state: tauri::State<'_, AppState>,
+    force: bool,
+) -> Result<Value> {
+    crate::update::check(&state.store, force).await
+}
+
 fn export_path(store: &Store, hoc_ky: &str) -> Result<PathBuf> {
     let target = download_dir().unwrap_or_else(|| store.cache_dir().to_path_buf());
     let _ = std::fs::create_dir_all(&target);

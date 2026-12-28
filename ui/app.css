@@ -2609,3 +2609,20 @@ kbd {
         width: min(260px, 100%);
     }
 }
+
+/* ============================== Bản mới ============================== */
+a.btn {
+    text-decoration: none;
+}
+
+.btn-update {
+    background: var(--md-primary-container);
+    border-color: transparent;
+    color: var(--md-on-primary-container);
+}
+
+.btn-update:hover {
+    background: var(--md-primary-container);
+    border-color: transparent;
+    box-shadow: var(--shadow-1);
+}

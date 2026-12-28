@@ -73,6 +73,7 @@ python3 scripts/make-promo.py render   # đọc docs/promo/voice + shots
 src-tauri/            Nhân Rust (không có Node ở bất kỳ bước build nào)
   src/dkmh.rs         Client HTTP tới cổng DKMH: đăng nhập, refresh token, các endpoint
   src/commands.rs     #[tauri::command], quản lý phiên, cache khi mất mạng, xuất .ics
+  src/update.rs       Kiểm tra GitHub Releases: so semver, cache mốc kiểm tra, báo người dùng
   src/store.rs        Lưu phiên/tài khoản (quyền 0600), cache offline trong `cache/` và dữ
                       liệu người dùng tạo trong `data/` — tất cả trong thư mục dữ liệu app
   src/ics.rs          Dựng file iCalendar (RFC 5545, VTIMEZONE Asia/Ho_Chi_Minh, gấp dòng 74 byte)
@@ -154,6 +155,27 @@ Workflow `.github/workflows/release.yml`:
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+### Tự kiểm tra bản mới
+
+Mỗi lần mở app (và tối đa một lần mỗi 24 giờ), nhân Rust gọi
+`api.github.com/repos/thangvt-food/nlu-apps/releases/latest`, so `tag_name` với phiên bản đang chạy
+rồi lưu mốc kiểm tra vào `data/update-check.json`. Có bản mới thì thanh trên cùng hiện nút
+**Bản mới vX.Y.Z**; bấm vào sẽ xem ghi chú phát hành và mở trang tải bằng trình duyệt mặc định.
+**App không tự tải và không tự ghi đè chính mình** — mọi request đều đi từ Rust nên CSP của
+webview không cần mở thêm nguồn nào, lỗi mạng thì im lặng, không báo gì.
+
+Bật cập nhật một chạm (tải + cài ngay trong app) cần thêm khoá ký, chưa làm vì phải có secret:
+
+1. `cargo tauri signer generate -w ~/.tauri/nlu-hub.key`
+2. Public key → `plugins.updater.pubkey` trong `src-tauri/tauri.conf.json` (commit), private key +
+   password → GitHub Secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+3. `cargo tauri build --config '{"bundle":{"createUpdaterArtifacts":true}}'` khi secret tồn tại,
+   đồng thời bước gom gói phải chép thêm `*.sig` và macOS cần target `app` để có `.app.tar.gz`.
+4. Thêm `tauri-plugin-updater` + capability `updater:default`; endpoint là chính URL release ở trên.
+
+Updater chính thức chỉ cài được cho Windows (`.msi`/`.exe`), AppImage, DEB, RPM và macOS
+`.app.tar.gz` — ai cài bằng `makepkg -si` vẫn phải dùng trang phát hành.
 
 ## Phạm vi & lưu ý
 

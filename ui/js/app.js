@@ -2,7 +2,7 @@
    app.js — vỏ ứng dụng: điều hướng, phiên đăng nhập, chế độ dữ liệu mẫu.
    Mọi lời gọi mạng đi qua api.js → Rust; ở đây chỉ quản lý giao diện.
    ========================================================================== */
-import { appStatus, data, forgetAll, hasBridge, login, logout, openExternal } from "./api.js";
+import { appStatus, data, forgetAll, hasBridge, login, logout, openExternal, updateCheck } from "./api.js";
 import { sampleExams, sampleGrades, sampleRegistration, sampleStatus, sampleTkb } from "./sample.js";
 import { closeSheet, dialog, initRipple, openSheet, toast } from "./ui.js";
 import { $, $$, html, icon, initials, render } from "./util.js";
@@ -46,6 +46,8 @@ const state = {
 };
 
 let navToken = 0;
+/** Kết quả kiểm tra bản mới gần nhất; null khi đang là bản mới nhất hoặc chưa kiểm tra. */
+let updateInfo = null;
 
 /* ------------------------------- Khởi động ------------------------------- */
 
@@ -70,6 +72,8 @@ async function init() {
     bindShell();
     initRipple();
     await navigate(home.id);
+    // Kiểm tra bản mới sau khi màn đầu đã vẽ xong — không được chậm vì GitHub chậm.
+    setTimeout(() => checkUpdates(false), 4000);
 }
 
 function bindShell() {
@@ -138,6 +142,9 @@ function handleShellAction(event) {
     } else if (act === "demo-toggle") {
         if (state.demo) exitDemo();
         else enableDemo();
+    } else if (act === "update") {
+        if (updateInfo?.available) openUpdateSheet();
+        else checkUpdates(true);
     } else if (act === "help") {
         openHelp();
     }
@@ -174,6 +181,77 @@ function openHelp() {
             </div>
             <div class="banner" style="margin-top:12px">
                 ${icon("info", 15)}Mẹo: trong Thời khóa biểu, dùng Tab để focus từng ô môn học rồi nhấn Enter để xem chi tiết.
+            </div>`,
+    );
+}
+
+/* ------------------------------ Kiểm tra bản mới ------------------------------ */
+
+async function checkUpdates(force) {
+    if (!hasBridge) return;
+    try {
+        const info = await updateCheck(force);
+        updateInfo = info && info.available ? info : null;
+        renderTopActions();
+        renderFoot();
+        if (!force) return;
+        if (updateInfo) return openUpdateSheet();
+        toast(`Bạn đang dùng bản mới nhất (${info?.current || "?"}).`, "ok", 2800);
+    } catch (error) {
+        if (force) toast(error?.message || "Không kiểm tra được bản mới.", "danger", 4600);
+    }
+}
+
+/** Bỏ ký hiệu markdown thô để đọc sạch trong sheet; mọi ký tự vẫn được escape khi render. */
+function releaseNotes(text) {
+    const blocks = [];
+    let bullets = [];
+    const flush = () => {
+        if (bullets.length) blocks.push(html`<ul>${bullets.map((item) => html`<li>${item}</li>`)}</ul>`);
+        bullets = [];
+    };
+    for (const raw of String(text || "").split(/\r?\n/)) {
+        const line = raw
+            .trim()
+            .replace(/\*\*(.+?)\*\*/g, "$1")
+            .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+            .replace(/`([^`]+)`/g, "$1");
+        if (!line) {
+            flush();
+            continue;
+        }
+        const heading = /^#{1,4}\s+(.+)$/.exec(line);
+        if (heading) {
+            flush();
+            blocks.push(html`<h4>${heading[1]}</h4>`);
+            continue;
+        }
+        const bullet = /^[-*+]\s+(.+)$/.exec(line);
+        if (bullet) {
+            bullets.push(bullet[1]);
+            continue;
+        }
+        flush();
+        blocks.push(html`<p>${line}</p>`);
+    }
+    flush();
+    return blocks.length ? blocks : html`<p>Không có ghi chú phát hành.</p>`;
+}
+
+function openUpdateSheet() {
+    const info = updateInfo;
+    openSheet(
+        `NLU Hub ${info.tag}`,
+        `Bản đang dùng ${info.current} · phát hành trên GitHub`,
+        html`<div class="rich-html">${releaseNotes(info.notes)}</div>
+            <div class="banner" style="margin-top:12px">
+                ${icon("info", 15)}App không tự tải cũng không tự ghi đè — bạn cài bản mới rồi mở lại là xong.
+            </div>
+            <div class="filter-row" style="padding-top:12px">
+                <a class="btn btn-primary" data-external="${info.url}" href="${info.url}">
+                    ${icon("download", 15)}Mở trang tải
+                </a>
+                <button class="btn btn-quiet" data-sheet-close>Đóng</button>
             </div>`,
     );
 }
@@ -259,6 +337,11 @@ function renderNav() {
 
 function renderTopActions() {
     render($("#view-actions"), html`
+        ${updateInfo?.available
+            ? html`<button class="btn btn-sm btn-update" data-act="update" title="Xem có gì mới trong ${updateInfo.tag}">
+                  ${icon("download", 14)}Bản mới ${updateInfo.tag}
+              </button>`
+            : ""}
         ${state.demo
             ? html`<span class="chip chip-warn">${icon("spark", 13)}Dữ liệu mẫu</span>
                   <button class="btn btn-sm" data-act="exit-demo">${icon("x", 14)}Thoát demo</button>`
@@ -281,6 +364,9 @@ function renderFoot() {
             ${icon("spark", 20)}
         </button>
         <button class="icon-btn" data-act="help" title="Phím tắt (F1)">${icon("keyboard", 20)}</button>
+        <button class="icon-btn" data-act="update" data-on="${updateInfo?.available ? "1" : ""}" title="Kiểm tra phiên bản mới">
+            ${icon("download", 20)}
+        </button>
         ${logged
             ? html`<button class="icon-btn" data-act="logout" title="Đăng xuất">${icon("logout", 20)}</button>`
             : html`<button class="icon-btn" data-act="login" title="Đăng nhập">${icon("key", 20)}</button>`}

@@ -4,6 +4,7 @@ mod error;
 mod ics;
 mod services;
 mod store;
+mod update;
 
 use tauri::Manager;
 
@@ -27,6 +28,7 @@ pub fn run() {
             commands::clear_cache,
             commands::hub_get,
             commands::hub_set,
+            commands::update_check,
             commands::register_section,
             commands::survey_forms,
             commands::survey_questions,
