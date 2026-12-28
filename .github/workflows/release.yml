@@ -94,13 +94,6 @@ jobs:
           mkdir -p release
           find bundles -type f -exec cp {} release/ \;
           ls -la release
-          python3 .github/scripts/updater-manifest.py \
-            --dir release \
-            --config src-tauri/tauri.conf.json \
-            --tag "$GITHUB_REF_NAME" \
-            --repo "$GITHUB_REPOSITORY" \
-            --out release/latest.json
-          cat release/latest.json
 
       - name: Publish public release
         uses: softprops/action-gh-release@v2
@@ -109,3 +102,21 @@ jobs:
           name: ${{ github.ref_name }}
           generate_release_notes: true
           files: release/*
+
+      - name: Attach updater manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          # Tên asset trên GitHub khác tên tại máy build (dấu cách bị đổi thành dấu chấm), nên URL
+          # phải đọc từ API của release vừa tạo, không suy từ danh sách tệp cục bộ.
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq '.assets[].name' > assets.txt
+          python3 .github/scripts/updater-manifest.py \
+            --dir release \
+            --assets assets.txt \
+            --config src-tauri/tauri.conf.json \
+            --tag "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --out latest.json
+          cat latest.json
+          gh release upload "$GITHUB_REF_NAME" latest.json --clobber
