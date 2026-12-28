@@ -239,9 +239,10 @@ function rosterCard() {
             <div class="card-body">
                 <textarea class="input textarea" data-field="roster" rows="${needsTasks ? 5 : 7}"
                     placeholder="Nguyễn Văn An&#10;Trần Thị Bình&#10;Lê Văn Cường — dán từ Excel/Google Sheets cũng được">${list.roster}</textarea>
-                ${people.dropped || people.capped
+                ${people.dropped || people.skipped || people.capped
                     ? html`<div class="banner" style="margin-top:10px">${icon("info", 15)}
                           <div class="grow">${people.dropped ? `Đã bỏ ${people.dropped} tên trùng. ` : ""}
+                          ${people.skipped ? `Bỏ ${people.skipped} dòng mã số/không phải tên. ` : ""}
                           ${people.capped ? `Chỉ giữ ${MAX_ITEMS} người đầu tiên mỗi danh sách.` : ""}</div></div>`
                     : ""}
                 ${needsTasks ? html`

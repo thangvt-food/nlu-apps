@@ -78,10 +78,14 @@ export function rollDice(count, sides) {
 const STRIP_PREFIX = /^\s*(?:[-*•]|\d{1,3}[.)\]]|\d{1,3}\s)\s*/;
 const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\uFEFF\u00A0]/g;
 const QUOTES = /^[“”"']+|[“”"']+$/g;
+/** Dòng chỉ toàn số (MSSV, năm học) hoặc mã lớp/danh hiệu viết liền có chữ + số. */
+const ID_LIKE = /^[\d.\-\s/]{5,}$/;
+const CODE_LIKE = /^(?=[A-Za-z0-9-]+$)(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9-]{3,14}$/;
 
 /**
- * Dán kiểu gì cũng ra tên: mỗi dòng một người, dấu phẩy/chấm phẩy, số thứ tự, tab,
- * hay bản xuất CSV/DRL nhiều cột (lấy cột dài nhất, bỏ MSSV).
+ * Dán kiểu gì cũng ra tên: mỗi dòng một người, hoặc ngăn nhau bằng dấu phẩy/chấm phẩy/tab,
+ * có số thứ tự đầu dòng cũng được. Dòng nhiều cột kiểu "23000123 - Nguyễn Văn An - CNTT"
+ * giữ đoạn dài nhất; dòng chỉ toàn số hay mã lớp thì bỏ hẳn.
  * `loose = false` chỉ tách theo dòng — dùng cho đầu việc vì mô tả hay có dấu phẩy.
  */
 export function parseList(text, loose = true) {
@@ -93,6 +97,7 @@ export function parseList(text, loose = true) {
     const items = [];
     const seen = new Set();
     let dropped = 0;
+    let skipped = 0;
     let capped = false;
 
     for (const line of lines) {
@@ -104,6 +109,10 @@ export function parseList(text, loose = true) {
         if (columns.length > 2) {
             const best = columns.reduce((a, b) => (b.length > a.length ? b : a), "");
             if (best.trim()) name = best.trim();
+        }
+        if (ID_LIKE.test(name) || (loose && CODE_LIKE.test(name))) {
+            skipped += 1;
+            continue;
         }
         const fingerprint = normalizeVi(name);
         if (seen.has(fingerprint)) {
@@ -117,7 +126,7 @@ export function parseList(text, loose = true) {
         seen.add(fingerprint);
         items.push(name);
     }
-    return { items, dropped, capped };
+    return { items, dropped, skipped, capped };
 }
 
 /* -------------------------------- Chia nhóm/việc -------------------------------- */
