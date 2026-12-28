@@ -13,17 +13,17 @@
 - **Luôn mở app ở workspace trống/workspace mới**, không đặt đè lên workspace đang có cửa sổ
   khác (trình duyệt, WPS, chat). Lý do: input giả lập (XTEST) bắn theo toạ độ màn hình, nếu
   cửa sổ khác đang chiếm vùng đó thì click rơi vào app của người dùng.
-  Trình tự đã kiểm chứng bằng cách đọc `workspace`/`address` từ `hyprctl clients -j`:
+  Công thức focus **theo address** (đọc `address` từ `hyprctl clients -j`) — đáng tin cả khi có cửa sổ
+  khác cùng workspace:
   ```bash
-  # APP là app vừa mở; `last` an toàn nhất vì Hyprland vừa focus nó
-  hyprctl dispatch 'hl.dsp.focus({last = true})'
-  hyprctl dispatch 'hl.dsp.window.move({workspace = 5, follow = false})'   # không cắt màn user
+  hyprctl dispatch 'hl.dsp.focus({window = (function() for _,w in ipairs(hl.get_windows()) do if w.address == "0xADDR" then return w end end end)()})'
+  hyprctl dispatch 'hl.dsp.window.move({workspace = 5, follow = false})'          # không cắt màn user
   hyprctl dispatch 'hl.dsp.focus({window = hl.get_windows({workspace = 1})[1]})'  # trả lại ws user
   ```
+  `hl.get_windows({workspace = <id>})[1]` hợp lệ nhưng chỉ an toàn khi app nằm một mình trong ws đó.
 - **`hl.get_windows` không nhận bộ lọc `class`, `title`, `address` hay `pid`.** Gọi kiểu đó không báo
   lỗi mà trả về *mọi* cửa sổ, nên `[1]` là cửa sổ bất kỳ — đã hai lần đẩy nhầm kitty của người dùng
-  sang workspace khác. Bộ chọn `workspace = <id>` mới hợp lệ, và chỉ an toàn khi app nằm một mình.
-  Muốn chắc thì so `address` trong `hyprctl activewindow -j` sau mỗi dispatch.
+  sang workspace khác. Muốn chắc thì so `address` trong `hyprctl activewindow -j` sau mỗi dispatch.
 - **Mọi `hyprctl dispatch` đều in `ok` kể cả khi không làm gì** — đừng tin stdout, luôn xác minh
   bằng `activewindow`/`clients`. `hl.dsp.workspace` là table (gọi dạng hàm báo
   `attempt to call a table value`); `hl.dsp.exec` không tồn tại (xem `hl.exec_cmd`).
@@ -51,3 +51,14 @@
   bản `1.28.10-2` (mirror đã gỡ, chỉ còn `1.28.10-3`), và tệp trong `/home/pacman-cache` không kèm
   `.sig` trong khi `SigLevel = Required`. Lệnh đúng: `sudo pacman -Sy extra && sudo pacman -S gst-plugins-good`
   (gói này chốt phiên bản `gstreamer=1.28.10-3` nên sẽ kéo theo cả họ gstreamer).
+- Cách chứng minh âm thanh ra loa, không đoán: `pactl list sink-inputs` phải còn một stream có
+  `media.role = webaudio`, `application.process.binary = WebKitWebProcess`, `Corked: no`, `Mute: no`.
+  Log app không còn dòng `autoaudiosink not found` và chip cạnh nút loa biến mất là đủ kết luận.
+- **Đừng nghe bằng `pw-record --target <monitor>`:** nó bỏ qua `--target`, ghi nhầm nguồn mặc định
+  (kiểm tra bằng `pactl list source-outputs` — `Source:` trỏ mic chứ không phải sink). Tín hiệu thu
+  được là mic bắt loa, nên luôn có nền ~-20 dBFS; muốn chắc thì ghi một tệp toàn số 0 rồi chạy lại
+  bộ phân tích (rms phải ra 0.0000) trước khi kết luận "app tự phát tiếng".
+- **Không mute stream của người dùng để thử.** Script mute-test có `set -e` chết giữa chừng đã để lại
+  `Mute: yes` trên stream webaudio và người dùng mất tiếng thật; nếu buộc phải mute thì gỡ trong cùng
+  một lệnh và in trạng thái xác nhận. `pgrep -x WebKitWebProcess` không bao giờ khớp (tên >15 ký tự)
+  nên phép SIGSTOP "đóng băng app" coi như vô nghĩa — dùng `pgrep -f`.
