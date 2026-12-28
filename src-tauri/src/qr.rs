@@ -6,19 +6,20 @@ use base64::Engine;
 const PNG_MAGIC: &[u8] = &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a];
 const MAX_PNG_BYTES: usize = 8 * 1024 * 1024;
 
-/// Tên tệp do webview đặt — có thể chứa dấu cách, ký tự bị cấm trên Windows hoặc chuỗi rỗng.
-/// Chữ có dấu bị bỏ dấu chứ không thay bằng `-`: "Nguyễn Văn Lễ" → `nguyen-van-le`.
+/// Tên tệp do webview đặt. Ký tự chữ/số của mọi ngôn ngữ được giữ nguyên (Windows lẫn
+/// Linux/macOS đều cho phép), mọi thứ còn lại — đường dẫn, `<>:"\|?*`, khoảng trắng —
+/// gấp lại thành một dấu `-`. Không bao giờ trả về tên rỗng hay tên tuyệt đối.
 pub fn safe_name(raw: &str) -> String {
     let mut slug = String::new();
     let mut pending_dash = false;
     for ch in raw.chars() {
-        if ch.is_ascii_alphanumeric() {
+        if ch.is_alphanumeric() {
             if pending_dash && !slug.is_empty() {
                 slug.push('-');
             }
             pending_dash = false;
-            slug.push(ch.to_ascii_lowercase());
-        } else if !ch.is_alphanumeric() && !slug.is_empty() {
+            slug.extend(ch.to_lowercase());
+        } else if !slug.is_empty() {
             pending_dash = true;
         }
     }
@@ -27,15 +28,14 @@ pub fn safe_name(raw: &str) -> String {
     }
     let body = slug.strip_prefix("qr-").unwrap_or(&slug);
     let body = if body.is_empty() { "ma-qr" } else { body };
-    let mut stem = format!("qr-{body}");
-    stem.truncate(40);
+    let mut stem: String = format!("qr-{body}").chars().take(40).collect();
     while stem.ends_with('-') {
         stem.pop();
     }
     format!("{stem}.png")
 }
 
-/// Giải `data:image/png;base64,…` (hoặc chuỗi base64 thô) thành nhị phân PNG đã kiểm tra_magic.
+/// Giải `data:image/png;base64,…` (hoặc chuỗi base64 thô) thành nhị phân PNG đã soi magic.
 pub fn decode_png(text: &str) -> Result<Vec<u8>> {
     let payload = match text.find("base64,") {
         Some(index) => &text[index + "base64,".len()..],
@@ -75,11 +75,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ten_tieng_viet_boc_dau_khong_sinh_ra_dau_gach() {
+    fn ten_tieng_viet_giu_dau_con_duong_dan_bi_loai() {
         assert_eq!(
             safe_name("Nguyễn Văn Lễ — MSSV 20150123"),
-            "qr-nguyen-van-le-mssv-20150123.png"
+            "qr-nguyễn-văn-lễ-mssv-20150123.png"
         );
+        assert_eq!(safe_name("../../etc/passwd"), "qr-etc-passwd.png");
     }
 
     #[test]
