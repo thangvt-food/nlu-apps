@@ -7,6 +7,7 @@
 import { nlsFetch, openExternal, openNlsWindow } from "./api.js";
 import { openSheet, toast } from "./ui.js";
 import { html, icon } from "./util.js";
+import { ensureQr, qrBody, wireQr } from "./view-qr.js";
 
 const NLS = "https://nlsonline.hcmuaf.edu.vn";
 const VIECLAM = "https://vieclam.hcmuaf.edu.vn";
@@ -22,6 +23,7 @@ const SERVICES = [
     { key: "vieclam", title: "Việc làm", desc: "Thực tập, part-time, tuyển dụng", icon: "briefcase", kind: "internal", sub: "viec-lam" },
     { key: "thatlac", title: "Đồ thất lạc", desc: "CCCD, thẻ SV, ví, chìa khóa đang giữ", icon: "search", kind: "internal", sub: "that-lac" },
     { key: "gplx", title: "Thi GPLX 2 bánh", desc: "Thông báo đợt thi, hồ sơ, lịch sát hạch", icon: "exam", kind: "internal", sub: "gplx" },
+    { key: "qr", title: "Mã QR", desc: "Quét ảnh kéo-thả / dán · tạo QR nghệ thuật", icon: "qr", kind: "internal", sub: "qr", badge: "Offline" },
     { key: "dhnn", title: "Định hướng nghề nghiệp", desc: "Trắc nghiệm, tư vấn chọn ngành", icon: "spark", kind: "external", url: "https://dhnn.nlu.edu.vn/" },
 ];
 
@@ -53,10 +55,25 @@ export default {
             await ensureGplx();
             return subShell("GPLX 2 bánh", gplxBody(ctx), ctx, { refresh: "gplx-reload", external: GPLX_ORIGIN + GPLX_PATH });
         }
+        if (sv.sub === "qr") {
+            ctx.subtitle = "Mã QR · chạy ngoại tuyến, không gửi ảnh đi đâu";
+            await ensureQr();
+            return subShell("Mã QR", qrBody(), ctx, { refresh: "qr-reload" });
+        }
         ctx.subtitle = "NLS Online · việc làm · đồ thất lạc · GPLX";
         return servicesHome();
     },
     wire(ctx) {
+        // Màn QR tự giành toàn bộ sự kiện trên #content: app.js chỉ null hoá
+        // onclick/onchange/oninput/onkeydown nên handler ở đây sẽ chồng lên nhau giữa các sub.
+        if (sv.sub === "qr") {
+            return wireQr(ctx, {
+                back: () => {
+                    sv.sub = "home";
+                    return ctx.reload();
+                },
+            });
+        }
         const root = ctx.content;
         root.onclick = async (event) => {
             const element = event.target.closest("[data-act]");
@@ -177,7 +194,7 @@ function servicesHome() {
                         <b>${item.title}</b>
                         <i>${item.desc}</i>
                     </span>
-                    <span class="chip ${item.kind === "nls" ? "chip-tint" : "chip-ok"}">${item.kind === "nls" ? "NLS" : item.kind === "external" ? "Ngoài" : "Công khai"}</span>
+                    <span class="chip ${item.kind === "nls" ? "chip-tint" : "chip-ok"}">${item.badge || (item.kind === "nls" ? "NLS" : item.kind === "external" ? "Ngoài" : "Công khai")}</span>
                 </button>`,
             )}
         </div>
@@ -197,7 +214,9 @@ function subShell(title, body, ctx, actions) {
             </div>
             <div class="spacer"></div>
             <button class="btn btn-sm" data-act="${actions.refresh}">${icon("refresh", 14)}Tải lại</button>
-            <button class="btn btn-sm" data-act="svc-external" data-url="${actions.external}">${icon("life", 14)}Mở bản gốc</button>
+            ${actions.external
+                ? html`<button class="btn btn-sm" data-act="svc-external" data-url="${actions.external}">${icon("life", 14)}Mở bản gốc</button>`
+                : ""}
         </div>
         ${body}`;
 }

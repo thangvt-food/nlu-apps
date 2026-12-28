@@ -85,6 +85,9 @@ ui/                   Giao diện: HTML + CSS + ES module thuần (không bundle
   js/games-core.js    Logic thuần của màn Trò chơi: tách danh sách, RNG đều, chia nhóm/việc, lưu đĩa
   js/cast.js          Dàn nhân vật chibi: tên → avatar theo hash ổn định (không phải ngẫu nhiên)
   js/sfx.js           Âm thanh màn Trò chơi tổng hợp bằng Web Audio (không có file .wav trong repo)
+  js/view-qr.js       Thẻ Mã QR: quét ảnh (kéo-thả/dán/chọn tệp) + tạo QR nghệ thuật theo seed
+  js/qr-vendor.js     Nạp hai lib QR bằng <script> classic — CSP script-src 'self' chặn CDN
+  js/vendor/          jsQR 1.4.0 (Apache-2.0) · qrcode-generator 1.4.4 (MIT), mã gốc không sửa
   assets/             Ảnh WebP cho màn Trò chơi (9 avatar, 4 áp phích, phông lab) — ~180 KB
   js/view-*.js        Chín màn hình
 .github/workflows/    Build đa nền tảng + phát hành GitHub Release công khai

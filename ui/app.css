@@ -3176,3 +3176,22 @@ a.btn {
     border-color: transparent;
     box-shadow: var(--shadow-1);
 }
+
+/* ============================== Mã QR ============================== */
+.qr-probe {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: var(--r-sm);
+    background: var(--surface-inset);
+}
+
+.qr-probe-canvas {
+    width: 128px;
+    height: 128px;
+    flex: none;
+    border-radius: var(--r-xs);
+    background: #fff;
+    box-shadow: var(--shadow-1);
+}
