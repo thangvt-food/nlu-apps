@@ -21,11 +21,13 @@ fn version(value: &str) -> Option<(u64, u64, u64)> {
         .trim_start_matches('v')
         .split(['-', '+'])
         .next()?;
-    let mut parts = core.split('.').map(|part| part.parse::<u64>());
-    let major = parts.next()??;
-    let minor = parts.next().unwrap_or(Ok(0))?;
-    let patch = parts.next().unwrap_or(Ok(0))?;
-    Some((major, minor, patch))
+    let mut parts = core.split('.');
+    // `?` chỉ ăn Option trong hàm trả Option, nên phần số nào hỏng là bỏ cả tag.
+    let mut next = |fallback: u64| match parts.next() {
+        Some(text) => text.parse::<u64>().ok(),
+        None => Some(fallback),
+    };
+    Some((next(0)?, next(0)?, next(0)?))
 }
 
 fn is_newer(tag: &str) -> bool {
