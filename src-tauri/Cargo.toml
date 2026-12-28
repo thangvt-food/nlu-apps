@@ -1,6 +1,6 @@
 [package]
 name = "nlu-hub"
-version = "0.2.2"
+version = "0.2.3"
 description = "NLU Hub — thời khóa biểu, bảng điểm, lịch thi và dịch vụ sinh viên ĐH Nông Lâm TP.HCM"
 authors = ["nlu-apps"]
 edition = "2021"
