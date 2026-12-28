@@ -930,7 +930,8 @@ function drawPage() {
                     ${order.length
                         ? html`<ol class="list pill-list">
                                   ${order.slice(0, g.draw.shown).map(
-                                      (name, index) => html`<li class="row" data-in="${reveal && index >= g.draw.shown - g.draw.step ? "1" : ""}">
+                                      (name, index) => html`<li class="row" data-in="${reveal && index >= g.draw.shown - g.draw.step ? "1" : ""}"
+                                          style="--i:${Math.max(0, Math.min(index - (g.draw.shown - g.draw.step), 9))}">
                                           <span class="chip chip-tint">${index + 1}</span>
                                           <span class="grow t1 selectable">${name}</span></li>`,
                                   )}
