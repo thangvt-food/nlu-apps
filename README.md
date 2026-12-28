@@ -152,8 +152,8 @@ Workflow `.github/workflows/release.yml`:
 
 ```bash
 # Cập nhật version trong src-tauri/tauri.conf.json + src-tauri/Cargo.toml, sau đó:
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.2.1
+git push origin v0.2.1
 ```
 
 ### Tự cập nhật từ GitHub Releases
