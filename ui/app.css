@@ -286,7 +286,7 @@ textarea {
 }
 
 .nav-item > span:last-child {
-    max-width: 82px;
+    max-width: calc(100% - 6px);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2133,7 +2133,7 @@ kbd {
         --rail-w: 80px;
     }
     .nav-item {
-        width: 68px;
+        width: 74px;
         font-size: 11px;
     }
     .nav-item .nav-icon {

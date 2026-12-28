@@ -61,6 +61,7 @@ export default {
         g.spinning = false;
         await loadHub();
         flushHub();
+        armExitFlush();
         ctx.subtitle = "Bánh xe · chia nhóm · chia việc — chạy offline";
         if (g.sub === "wheel") return subShell("Bánh xe may mắn", wheelPage());
         if (g.sub === "groups") return subShell("Chia nhóm ngẫu nhiên", groupsPage());
@@ -152,6 +153,8 @@ export default {
             if (field === "roster" || field === "tasks") {
                 currentList()[field] = value;
                 saveHub();
+                // Rời ô nhập (change) là lúc chắc chắn xong việc gõ — ghi ngay thay vì chờ hẹn giờ.
+                if (event.type === "change") flushHub();
                 if (field === "roster") {
                     paintCounts(root, value);
                     if (g.sub === "wheel" && !g.spinning) paintWheel(root);
@@ -166,6 +169,16 @@ export default {
         root.onchange = root.oninput;
     },
 };
+
+/** Lần gõ cuối nằm trong hẹn giờ 400 ms; webview có thể hoãn nó nên phải chốt khi ẩn/tắt cửa sổ. */
+let exitArmed = false;
+function armExitFlush() {
+    if (exitArmed) return;
+    exitArmed = true;
+    const flush = () => flushHub();
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flush);
+}
 
 function resetResults() {
     g.groups.result = null;
