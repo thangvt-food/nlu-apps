@@ -21,8 +21,11 @@ fn version(value: &str) -> Option<(u64, u64, u64)> {
         .trim_start_matches('v')
         .split(['-', '+'])
         .next()?;
-    let mut parts = core.split('.').map(str::parse::<u64>);
-    Some((parts.next()??, parts.next().unwrap_or(0)?, parts.next().unwrap_or(0)?))
+    let mut parts = core.split('.').map(|part| part.parse::<u64>());
+    let major = parts.next()??;
+    let minor = parts.next().unwrap_or(Ok(0))?;
+    let patch = parts.next().unwrap_or(Ok(0))?;
+    Some((major, minor, patch))
 }
 
 fn is_newer(tag: &str) -> bool {
@@ -111,7 +114,7 @@ async fn fetch() -> Result<Value> {
         .unwrap_or("")
         .chars()
         .take(4000)
-        .collect();
+        .collect::<String>();
     let url = body
         .get("html_url")
         .and_then(Value::as_str)
