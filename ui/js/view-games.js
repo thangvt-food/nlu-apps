@@ -3,11 +3,13 @@
    Chạy hoàn toàn máy cục bộ, không cần đăng nhập DKMH. Logic + lưu ở games-core.js.
    ========================================================================== */
 import { dialog, openSheet, toast } from "./ui.js";
+import { avatar, CAST_SIZE, castOf, castSrc } from "./cast.js";
 import { html, icon, reduceMotion, safe, subjectStyle } from "./util.js";
 import { sfx } from "./sfx.js";
 import {
     addList,
     assignTasks,
+    bumpPlay,
     coinToss,
     currentList,
     flushHub,
@@ -30,10 +32,10 @@ import {
 } from "./games-core.js";
 
 const GAMES = [
-    { sub: "wheel", title: "Bánh xe may mắn", desc: "Quay gọi tên, bốc đề tài", icon: "wheel" },
-    { sub: "groups", title: "Chia nhóm ngẫu nhiên", desc: "Chia lớp thành các nhóm đều nhau", icon: "users" },
-    { sub: "tasks", title: "Chia việc cho nhóm", desc: "Phát đầu việc cân bằng cho từng người", icon: "list" },
-    { sub: "draw", title: "Bốc thăm · đồng xu · xúc xắc", desc: "Thứ tự thuyết trình, sấp/ngửa, N mặt", icon: "dice" },
+    { sub: "wheel", title: "Bánh xe may mắn", desc: "Quay gọi tên, bốc đề tài", icon: "wheel", art: "hero-wheel" },
+    { sub: "groups", title: "Chia nhóm ngẫu nhiên", desc: "Chia lớp thành các nhóm đều nhau", icon: "users", art: "hero-groups" },
+    { sub: "tasks", title: "Chia việc cho nhóm", desc: "Phát đầu việc cân bằng cho từng người", icon: "list", art: "hero-tasks" },
+    { sub: "draw", title: "Bốc thăm · đồng xu · xúc xắc", desc: "Thứ tự thuyết trình, sấp/ngửa, N mặt", icon: "dice", art: "hero-draw" },
 ];
 
 /** Trạng thái trong phiên — sống dai qua ctx.reload() vì ES module là singleton. */
@@ -43,7 +45,7 @@ const g = {
     run: 0,
     angle: 0,
     spinning: false,
-    wheel: { excluded: [], winner: "" },
+    wheel: { excluded: [], winner: "", face: 1 },
     groups: { result: null, note: "", at: 0 },
     tasks: { result: null, at: 0 },
     draw: { order: [], shown: 0, step: 1, coin: "", coinLog: [], dice: [], orderAt: 0, coinAt: 0, diceAt: 0 },
@@ -165,12 +167,14 @@ export default {
                 g.draw.coin = face;
                 g.draw.coinLog = [face, ...g.draw.coinLog].slice(0, 20);
                 g.draw.coinAt = stamp();
+                bumpPlay();
                 sfx.coin(face);
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-roll") {
                 g.draw.dice = rollDice(hub.settings.diceCount, hub.settings.diceSides);
                 g.draw.diceAt = stamp();
+                bumpPlay();
                 sfx.dice(g.draw.dice);
                 return ctx.reload({ transition: "none" });
             }
@@ -220,7 +224,7 @@ function armExitFlush() {
 function resetResults() {
     g.groups = { result: null, note: "", at: 0 };
     g.tasks = { result: null, at: 0 };
-    g.wheel = { excluded: [], winner: "" };
+    g.wheel = { excluded: [], winner: "", face: 1 };
     g.draw = { order: [], shown: 0, step: 1, coin: "", coinLog: [], dice: [], orderAt: 0, coinAt: 0, diceAt: 0 };
     g.angle = 0;
 }
@@ -254,7 +258,8 @@ function soundButton() {
 
 function gamesHome() {
     const { items } = parseList(currentList().roster);
-    return html`
+    return stage(
+        html`
         <div class="banner" style="margin-bottom:14px">
             ${icon("spark", 15)}
             <div class="grow">
@@ -268,21 +273,58 @@ function gamesHome() {
             ${soundButton()}
         </div>
         ${g.editing ? rosterCard() : ""}
-        <div class="svc-grid">
+        ${badgeRow()}
+        <div class="svc-grid game-grid">
             ${GAMES.map(
-                (game) => html`<button class="svc-card" data-act="gc-open" data-sub="${game.sub}">
-                    <span class="svc-icon">${icon(game.icon, 22)}</span>
+                (game) => html`<button class="svc-card game-card" data-act="gc-open" data-sub="${game.sub}">
+                    <img class="gc-art" src="assets/${game.art}.webp" alt="" width="640" height="480" />
+                    <span class="gc-shade"></span>
+                    <span class="gc-head">
+                        <span class="svc-icon">${icon(game.icon, 22)}</span>
+                        <span class="chip ${items.length ? "chip-ok" : "chip-warn"}" data-count="%d người">${items.length} người</span>
+                    </span>
                     <span class="svc-text"><b>${game.title}</b><i>${game.desc}</i></span>
-                    <span class="chip ${items.length ? "chip-ok" : "chip-warn"}" data-count="%d người">${items.length} người</span>
                 </button>`,
             )}
         </div>
-        ${listSwitcher()}`;
+        ${listSwitcher()}`,
+    );
+}
+
+/** Phông phòng thí nghiệm nằm sau toàn bộ nội dung màn chơi, mờ dần xuống đáy. */
+function stage(body) {
+    return html`<div class="gstage">
+        <img class="stage-bg" src="assets/stage-lab.webp" alt="" width="1200" height="686" />
+        <div class="stage-in">${body}</div>
+    </div>`;
+}
+
+const BADGES = [
+    { at: 10, label: "Làm quen", icon: "spark" },
+    { at: 50, label: "Nghiện quay", icon: "wheel" },
+    { at: 150, label: "Chủ nhiệm", icon: "star" },
+    { at: 400, label: "Phòng lab", icon: "cap" },
+];
+
+/** Dải huy hiệu + chuỗi ngày — chỉ để vui, không ảnh hưởng kết quả chia. */
+function badgeRow() {
+    const stats = hub.stats || {};
+    const earned = BADGES.filter((badge) => (stats.plays || 0) >= badge.at);
+    const next = BADGES.find((badge) => (stats.plays || 0) < badge.at);
+    return html`<div class="badge-row">
+        <span class="chip ${stats.streak > 1 ? "chip-tint" : ""}">${icon("spark", 12)}Chuỗi ${stats.streak || 0} ngày</span>
+        <span class="chip">${stats.plays || 0} lượt chơi</span>
+        ${BADGES.map(
+            (badge) => html`<span class="badge ${earned.includes(badge) ? "badge-on" : ""}"
+                title="${badge.label} — ${badge.at} lượt chơi">${icon(badge.icon, 14)}</span>`,
+        )}
+        ${next ? html`<span class="grow t2" style="font-size:12px">Còn ${next.at - (stats.plays || 0)} lượt để mở “${next.label}”</span>` : ""}
+    </div>`;
 }
 
 function subShell(title, body) {
     const { items } = parseList(currentList().roster);
-    return html`
+    return stage(html`
         <div class="tkb-toolbar">
             <button class="btn" data-act="gc-back">${icon("chevronL", 15)}Trò chơi</button>
             <div class="week-label" style="min-width:0;padding-left:6px">
@@ -295,7 +337,7 @@ function subShell(title, body) {
             </button>
         </div>
         ${g.editing ? rosterCard() : ""}
-        ${body}`;
+        ${body}`);
 }
 
 /* ------------------------------ Danh sách dùng chung ------------------------------ */
@@ -349,7 +391,9 @@ function rosterBoard(people, text) {
     if (people.long) stats.push(html`<span class="chip chip-warn">${people.long} dòng dài</span>`);
     if (people.capped) stats.push(html`<span class="chip chip-danger">Chỉ lấy ${MAX_ITEMS} đầu</span>`);
 
-    const preview = people.items.slice(0, 8).map((name) => html`<span class="chip chip-tint">${name}</span>`);
+    const preview = people.items.slice(0, 8).map(
+        (name) => html`<span class="chip chip-tint chip-av">${avatar(name, "cast-xs")}${name}</span>`,
+    );
     if (people.items.length > 8) preview.push(html`<span class="chip">+${people.items.length - 8}</span>`);
 
     const issues = people.issues.slice(0, 3).map((issue) => {
@@ -517,7 +561,7 @@ function wheelPage() {
             <div class="card">
                 <div class="card-head">${icon("wheel", 15)}<h3>Bánh xe</h3>
                     <span class="right chip">${pool.length} ô</span></div>
-                <div class="card-body wheel-wrap">
+                <div class="card-body wheel-wrap" data-shake="${fresh(g.wheel.winAt) && !reduceMotion() ? "1" : ""}">
                     <div class="wheel-mount" aria-live="polite"></div>
                     <div class="wheel-controls">
                         <button class="btn btn-primary btn-block" data-act="gc-spin"
@@ -534,10 +578,12 @@ function wheelPage() {
             </div>
             <div>
                 ${g.wheel.winner
-                    ? html`<div class="card gcard" data-pop="${fresh(g.wheel.winAt) ? "1" : ""}" style="${subjectStyle(g.wheel.winner)}">
+                    ? html`<div class="card gcard win-card" data-pop="${fresh(g.wheel.winAt) ? "1" : ""}" style="${subjectStyle(g.wheel.winner)}">
                           <div class="card-head">${icon("star", 15)}<h3>Kết quả</h3>
                               <span class="right chip chip-ok">Vừa quay</span></div>
-                          <div class="card-body">
+                          <div class="card-body win-body">
+                              <img class="win-art" src="assets/win-cheer.webp" alt="" width="512" height="512" />
+                              ${avatar(g.wheel.winner, "cast-xl")}
                               <div class="wheel-winner selectable">${g.wheel.winner}</div>
                           </div>
                           <div class="card-foot">
@@ -553,8 +599,8 @@ function wheelPage() {
                               <span class="right chip">${g.wheel.excluded.length}</span></div>
                           <div class="card-body meta-chips">
                               ${g.wheel.excluded.map(
-                                  (name) => html`<button class="chip chip-tint" data-act="gc-unpick" data-name="${name}"
-                                      title="Cho quay lại">${name} ${icon("x", 11)}</button>`,
+                                  (name) => html`<button class="chip chip-tint chip-av" data-act="gc-unpick" data-name="${name}"
+                                      title="Cho quay lại">${avatar(name, "cast-xs")}${name} ${icon("x", 11)}</button>`,
                               )}
                           </div>
                           <div class="card-foot">
@@ -568,8 +614,8 @@ function wheelPage() {
                               <span class="right chip">${pool.length}</span></div>
                           <div class="list">
                               ${pool.map(
-                                  (name, index) => html`<div class="row">
-                                      <span class="dot" style="${safe(`background:var(--sub-${index % 5 + 1}-soft)}`)}"></span>
+                                  (name) => html`<div class="row">
+                                      <img class="cast-av cast-xs" src="${castSrc(name)}" alt="" />
                                       <span class="grow t1 selectable" style="font-size:13px">${name}</span>
                                   </div>`,
                               )}
@@ -626,12 +672,19 @@ function wheelSvg(items) {
                 : ""}
         </g>`;
     });
+    // Mặt ở tâm: tên trúng thì ra avatar của bạn đó, chưa quay thì luân phiên cả dàn.
+    const face = g.wheel.winner ? castOf(g.wheel.winner) : g.wheel.face || 1;
+    const flash = fresh(g.wheel.winAt) && !reduceMotion();
     return html`<svg class="wheel-svg" viewBox="0 0 300 300" role="img" aria-label="Bánh xe ${n} phần">
+        <defs><clipPath id="gc-face"><circle cx="${CX}" cy="${CY}" r="30"></circle></clipPath></defs>
         <g class="wheel-pot">${wedges}</g>
         <circle class="wheel-rim" cx="${CX}" cy="${CY}" r="${RADIUS}"></circle>
+        ${flash ? safe(`<circle class="wheel-flash" cx="${CX}" cy="${CY}" r="${RADIUS - 4}"></circle>`) : ""}
         <path class="wheel-needle" d="M${CX - 9},2 L${CX + 9},2 L${CX},26 Z"></path>
-        <circle class="wheel-hub" cx="${CX}" cy="${CY}" r="17"></circle>
-        <circle class="wheel-hub-dot" cx="${CX}" cy="${CY}" r="3.4"></circle>
+        <circle class="wheel-hub" cx="${CX}" cy="${CY}" r="34"></circle>
+        <image class="wheel-face" href="assets/cast-${face}.webp" x="120" y="120" width="60" height="60"
+            clip-path="url(#gc-face)" preserveAspectRatio="xMidYMid slice"></image>
+        <circle class="wheel-face-ring" cx="${CX}" cy="${CY}" r="31"></circle>
     </svg>`;
 }
 
@@ -668,6 +721,7 @@ function doSpin(ctx, root) {
     const mount = root.querySelector(".wheel-mount");
     const pot = root.querySelector(".wheel-pot");
     const needle = root.querySelector(".wheel-needle");
+    const face = root.querySelector(".wheel-face");
     if (!pot) return;
 
     const token = ++g.run;
@@ -687,6 +741,7 @@ function doSpin(ctx, root) {
     const duration = 3400;
     // Đạo hàm của easing bậc 4: tốc độ (deg/ms) ở đầu vòng quay, dùng cho kim + tick.
     const speed0 = ((finish - g.angle) * 4) / duration;
+    let lastFace = 0;
     const step = (now) => {
         if (token !== g.run || !pot.isConnected) {
             g.spinning = false;
@@ -696,6 +751,12 @@ function doSpin(ctx, root) {
         const eased = 1 - (1 - t) ** 4;
         const angle = g.angle + (finish - g.angle) * eased;
         pot.setAttribute("transform", `rotate(${angle.toFixed(2)} ${CX} ${CY})`);
+        // Mặt ở tâm đảo liên tục như máy slot, chậm dần rồi khớp hẳn vào tên trúng.
+        if (face && now - lastFace > (t < 0.72 ? 90 : 250)) {
+            lastFace = now;
+            g.wheel.face = 1 + randInt(CAST_SIZE);
+            face.setAttribute("href", `assets/cast-${g.wheel.face}.webp`);
+        }
         const bend = Math.min(12, speed0 * (1 - t) ** 3 * 6);
         needle?.setAttribute("transform", `rotate(${(-bend).toFixed(1)} ${CX} 1)`);
         sfx.tick(angle, seg);
@@ -716,6 +777,8 @@ function finishSpin(name, ctx, aborted) {
     if (aborted) return;
     g.wheel.winner = name;
     g.wheel.winAt = stamp();
+    g.wheel.face = castOf(name);
+    bumpPlay("spin");
     if (hub.settings.excludePicked && !g.wheel.excluded.includes(name)) g.wheel.excluded.push(name);
     sfx.win();
     toast(`Bánh xe gọi: ${name}`, "ok", 2600);
@@ -788,7 +851,7 @@ function groupsPage() {
                             <div class="list">
                                 ${group.map(
                                     (name, slot) => html`<div class="row" style="--j:${Math.min(slot, 10)}">
-                                        <span class="grow t1 selectable">${name}</span></div>`,
+                                        ${avatar(name)}<span class="grow t1 selectable">${name}</span></div>`,
                                 )}
                             </div>
                         </div>`,
@@ -829,6 +892,7 @@ function makeGroups(ctx, root) {
     g.groups.result = result;
     g.groups.note = note;
     g.groups.at = stamp();
+    bumpPlay();
     sfx.shuffle();
     sfx.stagger(result.length, 110);
     return ctx.reload({ transition: "none" });
@@ -874,6 +938,7 @@ function tasksPage() {
                   <div class="list">
                       ${result.map(
                           (row, index) => html`<div class="row" data-in="${deal ? "1" : ""}" style="--i:${Math.min(index, 14)}">
+                              ${avatar(row.name, "cast-md")}
                               <div class="grow">
                                   <div class="t1 selectable">${row.name}</div>
                                   <div class="t2 selectable" style="white-space:normal">${row.tasks.join(" · ") || "Không có việc"}</div>
@@ -902,6 +967,7 @@ function makeTasks(ctx, root) {
     const pool = hub.settings.taskMode === "one" ? tasks.slice(0, people.length) : tasks;
     g.tasks.result = assignTasks(pool, people);
     g.tasks.at = stamp();
+    bumpPlay();
     sfx.shuffle();
     sfx.stagger(g.tasks.result.length, 70, 6);
     return ctx.reload({ transition: "none" });
@@ -933,7 +999,7 @@ function drawPage() {
                                       (name, index) => html`<li class="row" data-in="${reveal && index >= g.draw.shown - g.draw.step ? "1" : ""}"
                                           style="--i:${Math.max(0, Math.min(index - (g.draw.shown - g.draw.step), 9))}">
                                           <span class="chip chip-tint">${index + 1}</span>
-                                          <span class="grow t1 selectable">${name}</span></li>`,
+                                          ${avatar(name)}<span class="grow t1 selectable">${name}</span></li>`,
                                   )}
                               </ol>
                               <div class="filter-row" style="padding-top:10px">
@@ -1005,6 +1071,7 @@ function makeOrder(ctx, root) {
     g.draw.shown = 1;
     g.draw.step = 1;
     g.draw.orderAt = stamp();
+    bumpPlay();
     sfx.shuffle();
     sfx.deal(0);
     return ctx.reload({ transition: "none" });

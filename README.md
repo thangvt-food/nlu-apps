@@ -26,7 +26,8 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | **Đánh giá** | **Khảo sát giảng viên** (đợt khảo sát, bộ câu hỏi, tự điền điểm & nộp hàng loạt có xác nhận, xem trước) và **Điểm rèn luyện DRL** (đăng nhập riêng, cấp điểm nhanh, bảng điểm chi tiết + sửa điểm, chấm theo MSSV chia 7 nhóm). |
 | **Dịch vụ** | **NLS**: Việc làm, Đồ thất lạc, GPLX 2 bánh (native, công khai); Nhà trọ, Giấy xác nhận, Cập nhật thông tin, Lịch sử đăng ký mở trong cửa sổ NLS ngay trong app để giữ phiên Google. |
 | **Học vụ** | Port từ cổng DKMH chính thức: **Học phí** (tổng hợp + chi tiết từng kỳ), **CTĐT** (môn theo học kỳ, đã đạt/đang học), **Môn tiên quyết**, **Thông báo**, **Lý lịch** (kèm địa chỉ), **Góp ý kiến** (xem + gửi). Tổng quan cũng có thẻ tín chỉ tích luỹ/tổng CTĐT, ĐRL, học phí còn nợ, cố vấn học tập, cảnh báo học vụ. |
-| **Trò chơi** | Mini-game cho làm việc nhóm, chạy offline không cần đăng nhập: **Bánh xe may mắn** (quay có kết quả thật, loại người đã trúng), **Chia nhóm ngẫu nhiên** (theo số nhóm hoặc sĩ số mỗi nhóm), **Chia việc** (phát round-robin, lệch tối đa 1 việc), **Bốc thăm / đồng xu / xúc xắc**. Có âm thanh tổng hợp + hiệu ứng quay/lật/giấy bắn (tắt bằng nút loa, tự tôn trọng `prefers-reduced-motion`). Dán danh sách kiểu gì cũng tách được (một dòng/người, dấu phẩy, số thứ tự, bản xuất CSV/DRL) và bảng phân tích ngay dưới ô nhập chỉ đúng dòng trùng/dòng mã số/tên in hoa rồi sửa hộ một click; lưu tối đa 6 danh sách theo lớp. |
+| **Trò chơi** | Mini-game cho làm việc nhóm, chạy offline không cần đăng nhập: **Bánh xe may mắn** (quay có kết quả thật, loại người đã trúng), **Chia nhóm ngẫu nhiên** (theo số nhóm hoặc sĩ số mỗi nhóm), **Chia việc** (phát round-robin, lệch tối đa 1 việc), **Bốc thăm / đồng xu / xúc xắc**. Có âm thanh tổng hợp + hiệu ứng quay/lật/giấy bắn (tắt bằng nút loa, tự tôn trọng `prefers-reduced-motion`). Dán danh sách kiểu gì cũng tách được (một dòng/người, dấu phẩy, số thứ tự, bản xuất CSV/DRL) và bảng phân tích ngay dưới ô nhập chỉ đúng dòng trùng/dòng mã số/tên in hoa rồi sửa hộ một click; lưu tối đa 6 danh sách theo lớp. Mỗi bạn trong danh sách được gắn một nhân vật chibi (9 tạo hình,
+cùng tên luôn ra cùng hình) hiển thị ở tâm bánh xe, trong danh sách nhóm/việc và thẻ kết quả. |
 
 | Thời khóa biểu | Bảng điểm |
 | --- | --- |
@@ -82,7 +83,9 @@ ui/                   Giao diện: HTML + CSS + ES module thuần (không bundle
   js/api.js           Cầu nối duy nhất sang Rust qua window.__TAURI__.core.invoke
   js/sample.js        Dữ liệu mẫu tự sinh (tên môn/giảng viên đều giả định)
   js/games-core.js    Logic thuần của màn Trò chơi: tách danh sách, RNG đều, chia nhóm/việc, lưu đĩa
+  js/cast.js          Dàn nhân vật chibi: tên → avatar theo hash ổn định (không phải ngẫu nhiên)
   js/sfx.js           Âm thanh màn Trò chơi tổng hợp bằng Web Audio (không có file .wav trong repo)
+  assets/             Ảnh WebP cho màn Trò chơi (9 avatar, 4 áp phích, phông lab) — ~180 KB
   js/view-*.js        Chín màn hình
 .github/workflows/    Build đa nền tảng + phát hành GitHub Release công khai
 ```
@@ -91,8 +94,13 @@ ui/                   Giao diện: HTML + CSS + ES module thuần (không bundle
   Mọi request đi qua `Bearer` token; khi gặp 401/403 sẽ tự refresh rồi thử lại một lần.
 - **Offline**: mỗi payload thành công được ghi vào `cache/<khoá>.json`; khi cổng đào tạo
   lỗi hoặc bảo trì, màn hình hiển thị bản lưu kèm thời điểm.
-- **Dữ liệu tự tạo**: danh sách lớp của màn Trò chơi nằm ở `data/games-v1.json` (ghi qua
-  `hub_get`/`hub_set`, khoá bị chặn ký tự lạ), **đăng xuất không xoá** vì đăng xuất chỉ dọn `cache/`.
+- **Dữ liệu tự tạo**: danh sách lớp + thống kê lượt chơi của màn Trò chơi nằm ở
+  `data/games-v1.json` (ghi qua `hub_get`/`hub_set`, khoá bị chặn ký tự lạ), **đăng xuất không xoá**
+  vì đăng xuất chỉ dọn `cache/`.
+- **Ảnh nhân vật Trò chơi**: PNG gốc 1024 px (ImageGen, chủ đề "nhà khoa học nhí") nằm ngoài repo;
+  `python3 scripts/make-game-art.py` cắt lưới 3×3 thành 9 avatar, đổi nền navy sang tím sẫm cho khớp
+  `--md-surface` rồi nén WebP vào `ui/assets/` (~180 KB, nhúng thẳng vào binary). Vì `frontendDist`
+  sao chép toàn bộ `ui/`, sửa ảnh mà không build lại là vô nghĩa.
 - **Cổng mặc định**: `https://dkmh.hcmuaf.edu.vn`; có thể đổi bằng biến môi trường
   `NLU_BASE_URL` khi cần thử với cổng khác.
 - **Bảo mật**: webview không bao giờ nhận mật khẩu; mật khẩu chỉ được lưu (nếu người dùng
@@ -144,7 +152,7 @@ Workflow `.github/workflows/release.yml`:
 - **Chạy thử** (`workflow_dispatch` hoặc bấm *Run workflow* trên tab Actions): chạy
   `cargo test`, chỉ build **Linux** rồi upload **Artifacts** của run (không tạo release).
   Artifact `nlu-hub-linux-test-build` gọn nhẹ gồm:
-  - `nlu-hub-linux-x86_64` (~6.5 MB): binary release, chạy trực tiếp nếu máy có `webkit2gtk-4.1`.
+  - `nlu-hub-linux-x86_64` (~7.9 MB): binary release, chạy trực tiếp nếu máy có `webkit2gtk-4.1`.
   - `arch-package/`: `PKGBUILD`, `.SRCINFO`, `*.tar.gz` (~2.7 MB) — dựng gói pacman bằng
     `makepkg -si` trên CachyOS/Arch.
 - **Phát hành chính thức** (push tag `v*`): build thêm Windows (`.msi`, `.exe`) và

@@ -22,6 +22,9 @@ export const DEFAULT_SETTINGS = {
     sound: true,
 };
 
+/** Thống kê nhỏ cho huy hiệu + chuỗi ngày; không ảnh hưởng kết quả chia. */
+const DEFAULT_STATS = { plays: 0, spins: 0, day: "", streak: 0, best: 0 };
+
 /** Tài liệu lưu trên đĩa. Kết quả đang hiển thị cố ý không nằm ở đây. */
 export const hub = {
     loaded: false,
@@ -29,7 +32,31 @@ export const hub = {
     active: "Danh sách của tôi",
     lists: [{ name: "Danh sách của tôi", roster: "", tasks: "" }],
     settings: { ...DEFAULT_SETTINGS },
+    stats: { ...DEFAULT_STATS },
 };
+
+const dayKey = (back = 0) => {
+    const d = new Date(Date.now() - back * 86400000);
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+};
+
+/**
+ * Ghi nhận một lượt có kết quả. Chuỗi tính theo ngày dương lịch: hôm qua có chơi
+ * thì nối tiếp, nghỉ hôm qua thì bắt đầu lại từ 1.
+ */
+export function bumpPlay(kind) {
+    const stats = hub.stats;
+    stats.plays += 1;
+    if (kind === "spin") stats.spins += 1;
+    const today = dayKey();
+    if (stats.day !== today) {
+        stats.streak = stats.day === dayKey(1) ? (stats.streak || 0) + 1 : 1;
+        stats.day = today;
+        stats.best = Math.max(stats.best || 0, stats.streak);
+    }
+    saveHub();
+    return stats;
+}
 
 export const currentList = () =>
     hub.lists.find((item) => item.name === hub.active) || hub.lists[0];
@@ -232,6 +259,17 @@ function applyState(loaded) {
         if (loaded.settings && typeof loaded.settings === "object") {
             hub.settings = { ...DEFAULT_SETTINGS, ...loaded.settings };
         }
+        if (loaded.stats && typeof loaded.stats === "object") {
+            const raw = loaded.stats;
+            const num = (value) => (Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value))) : 0);
+            hub.stats = {
+                plays: num(raw.plays),
+                spins: num(raw.spins),
+                streak: num(raw.streak),
+                best: num(raw.best),
+                day: typeof raw.day === "string" ? raw.day : "",
+            };
+        }
     }
     if (!hub.lists.length) hub.lists = [{ name: hub.active, roster: "", tasks: "" }];
     if (!hub.lists.some((item) => item.name === hub.active)) hub.active = hub.lists[0].name;
@@ -262,6 +300,7 @@ function writeNow() {
         active: hub.active,
         lists: hub.lists.slice(0, MAX_LISTS),
         settings: hub.settings,
+        stats: hub.stats,
     };
     if (!hasBridge) {
         try {

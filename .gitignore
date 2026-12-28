@@ -12,3 +12,6 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# Ảnh gốc do ImageGen sinh — chỉ .webp trong ui/assets/ được commit
+vibe_images/
