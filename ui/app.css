@@ -3245,7 +3245,10 @@ a.btn {
 
 .qr-stage {
     position: relative;
-    margin-top: 12px;
+    /* Ôm sát ảnh: .qr-boxes định vị theo .qr-stage nên stage rộng hơn ảnh là khung lệch. */
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px auto 0;
     border-radius: var(--r-sm);
     overflow: hidden;
     background: var(--md-surface-container-lowest);
