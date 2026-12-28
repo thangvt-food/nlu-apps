@@ -152,7 +152,10 @@ export default {
             if (field === "roster" || field === "tasks") {
                 currentList()[field] = value;
                 saveHub();
-                if (field === "roster" && g.sub === "wheel" && !g.spinning) paintWheel(root);
+                if (field === "roster") {
+                    paintCounts(root, value);
+                    if (g.sub === "wheel" && !g.spinning) paintWheel(root);
+                }
                 return;
             }
             if (field === "groups" || field === "perGroup" || field === "diceSides" || field === "diceCount") {
@@ -202,7 +205,7 @@ function gamesHome() {
                 (game) => html`<button class="svc-card" data-act="gc-open" data-sub="${game.sub}">
                     <span class="svc-icon">${icon(game.icon, 22)}</span>
                     <span class="svc-text"><b>${game.title}</b><i>${game.desc}</i></span>
-                    <span class="chip ${items.length ? "chip-ok" : ""}">${items.length} người</span>
+                    <span class="chip ${items.length ? "chip-ok" : "chip-warn"}" data-count="%d người">${items.length} người</span>
                 </button>`,
             )}
         </div>
@@ -219,7 +222,7 @@ function subShell(title, body) {
             </div>
             <div class="spacer"></div>
             <button class="btn btn-sm" data-act="gc-edit" data-active="${g.editing ? "1" : ""}">
-                ${icon("edit", 14)}Danh sách · ${items.length}
+                ${icon("edit", 14)}<span data-count="Danh sách · %d">Danh sách · ${items.length}</span>
             </button>
         </div>
         ${g.editing ? rosterCard() : ""}
@@ -235,17 +238,12 @@ function rosterCard() {
     return html`
         <div class="card" style="margin-bottom:12px">
             <div class="card-head">${icon("users", 15)}<h3>Thành viên</h3>
-                <span class="right chip ${people.items.length ? "chip-ok" : "chip-warn"}">${people.items.length} người</span>
+                <span class="right chip ${people.items.length ? "chip-ok" : "chip-warn"}" data-count="%d người">${people.items.length} người</span>
             </div>
             <div class="card-body">
                 <textarea class="input textarea" data-field="roster" rows="${needsTasks ? 5 : 7}"
                     placeholder="Nguyễn Văn An&#10;Trần Thị Bình&#10;Lê Văn Cường — dán từ Excel/Google Sheets cũng được">${list.roster}</textarea>
-                ${people.dropped || people.skipped || people.capped
-                    ? html`<div class="banner" style="margin-top:10px">${icon("info", 15)}
-                          <div class="grow">${people.dropped ? `Đã bỏ ${people.dropped} tên trùng. ` : ""}
-                          ${people.skipped ? `Bỏ ${people.skipped} dòng mã số/không phải tên. ` : ""}
-                          ${people.capped ? `Chỉ giữ ${MAX_ITEMS} người đầu tiên mỗi danh sách.` : ""}</div></div>`
-                    : ""}
+                <div data-notes>${rosterNote(people)}</div>
                 ${needsTasks ? html`
                     <div class="field-label" style="margin-top:12px">Đầu việc</div>
                     <textarea class="input textarea" data-field="tasks" rows="5"
@@ -254,6 +252,29 @@ function rosterCard() {
             </div>
             <div class="card-foot">${listSwitcher()}</div>
         </div>`;
+}
+
+function rosterNote(people) {
+    if (!people.dropped && !people.skipped && !people.capped) return html``;
+    return html`<div class="banner" style="margin-top:10px">${icon("info", 15)}
+        <div class="grow">${people.dropped ? `Đã bỏ ${people.dropped} tên trùng. ` : ""}
+        ${people.skipped ? `Bỏ ${people.skipped} dòng mã số/không phải tên. ` : ""}
+        ${people.capped ? `Chỉ giữ ${MAX_ITEMS} người đầu tiên mỗi danh sách.` : ""}</div></div>`;
+}
+
+// Gõ/dán thì không reload (mất con trỏ), nên số đếm và cảnh báo phải vẽ tay.
+function paintCounts(root, roster) {
+    const people = parseList(roster);
+    const n = people.items.length;
+    root.querySelectorAll("[data-count]").forEach((el) => {
+        el.textContent = el.dataset.count.replace("%d", String(n));
+        if (!el.classList.contains("chip")) return;
+        el.classList.toggle("chip-ok", n > 0);
+        el.classList.toggle("chip-warn", n === 0);
+    });
+    root.querySelectorAll("[data-notes]").forEach((el) => {
+        el.innerHTML = rosterNote(people).__html;
+    });
 }
 
 function listSwitcher() {
@@ -418,7 +439,7 @@ function wheelSvg(items) {
     }
     const seg = 360 / n;
     const showLabels = seg >= 25;
-    const labelChars = n <= 10 ? 12 : 8;
+    const labelChars = n <= 12 ? 12 : 9;
     const wedges = items.map((name, index) => {
         const a0 = ((index * seg - 90) * Math.PI) / 180;
         const a1 = (((index + 1) * seg - 90) * Math.PI) / 180;
@@ -431,13 +452,17 @@ function wheelSvg(items) {
             ? `M${CX},${CY - RADIUS} A${RADIUS},${RADIUS} 0 1 1 ${CX - 0.01},${CY - RADIUS} Z`
             : `M${CX},${CY} L${x0.toFixed(2)},${y0.toFixed(2)} A${RADIUS},${RADIUS} 0 ${seg > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z`;
         const mid = ((index + 0.5) * seg - 90) * (Math.PI / 180);
-        const lx = CX + RADIUS * 0.62 * Math.cos(mid);
-        const ly = CY + RADIUS * 0.62 * Math.sin(mid);
+        const lx = CX + RADIUS * 0.58 * Math.cos(mid);
+        const ly = CY + RADIUS * 0.58 * Math.sin(mid);
         const tone = index % 5;
+        // Nhãn chạy dọc bán kính: nằm ngang thì hai ô kề nhau đè chữ ở 10 phần.
+        let tilt = (index + 0.5) * seg - 90;
+        if (tilt > 90 || tilt < -90) tilt += 180;
+        const spin = `rotate(${tilt.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)})`;
         return html`<g>
             <path class="wheel-seg" style="${safe(`fill:var(--sub-${tone + 1}-soft)`)}" d="${path}"></path>
             ${showLabels
-                ? html`<text class="wheel-label" style="${safe(`fill:var(--sub-${tone + 1})`)}"
+                ? html`<text class="wheel-label" style="${safe(`fill:var(--sub-${tone + 1})`)}" transform="${safe(spin)}"
                       x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle">${clip(name, labelChars)}</text>`
                 : ""}
         </g>`;
