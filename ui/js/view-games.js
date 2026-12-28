@@ -33,13 +33,6 @@ const GAMES = [
     { sub: "draw", title: "Bốc thăm · đồng xu · xúc xắc", desc: "Thứ tự thuyết trình, sấp/ngửa, N mặt", icon: "dice" },
 ];
 
-const TAB_SUB = {
-    wheel: "Bánh xe may mắn",
-    groups: "Chia nhóm ngẫu nhiên",
-    tasks: "Chia việc cho nhóm",
-    draw: "Bốc thăm, đồng xu, xúc xắc",
-};
-
 /** Trạng thái trong phiên — sống dai qua ctx.reload() vì ES module là singleton. */
 const g = {
     sub: "home",
@@ -68,7 +61,7 @@ export default {
         g.spinning = false;
         await loadHub();
         flushHub();
-        ctx.subtitle = g.sub === "home" ? "Bánh xe · chia nhóm · chia việc — chạy offline" : TAB_SUB[g.sub];
+        ctx.subtitle = "Bánh xe · chia nhóm · chia việc — chạy offline";
         if (g.sub === "wheel") return subShell("Bánh xe may mắn", wheelPage());
         if (g.sub === "groups") return subShell("Chia nhóm ngẫu nhiên", groupsPage());
         if (g.sub === "tasks") return subShell("Chia việc cho nhóm", tasksPage());
@@ -215,14 +208,13 @@ function gamesHome() {
         ${listSwitcher()}`;
 }
 
-function subShell(title, body, ctx) {
+function subShell(title, body) {
     const { items } = parseList(currentList().roster);
     return html`
         <div class="tkb-toolbar">
             <button class="btn" data-act="gc-back">${icon("chevronL", 15)}Trò chơi</button>
-            <div class="week-label" style="align-items:flex-start;min-width:0;padding-left:6px">
+            <div class="week-label" style="min-width:0;padding-left:6px">
                 <b style="font-size:15px">${title}</b>
-                <span class="muted" style="font-size:11.5px">${ctx.subtitle || ""}</span>
             </div>
             <div class="spacer"></div>
             <button class="btn btn-sm" data-act="gc-edit" data-active="${g.editing ? "1" : ""}">
