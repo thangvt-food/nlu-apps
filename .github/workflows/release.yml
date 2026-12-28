@@ -95,6 +95,9 @@ jobs:
           # Flatten: không tin vào cách artifact giữ lại thư mục cha.
           mkdir -p release
           find bundles -type f -exec cp {} release/ \;
+          # GitHub đổi khoảng trắng trong tên asset thành dấu chấm ("NLU Hub_..." -> "NLU.Hub_...").
+          # Đặt tên lại ngay từ đầu để tên cục bộ trùng tên asset, bước ký khỏi phải đoán ngược.
+          find release -type f -name '* *' -exec sh -c 'mv "$1" "${1// /.}"' _ {} \;
           ls -la release
 
       - name: Publish public release
