@@ -3,7 +3,8 @@
    Chạy hoàn toàn máy cục bộ, không cần đăng nhập DKMH. Logic + lưu ở games-core.js.
    ========================================================================== */
 import { dialog, openSheet, toast } from "./ui.js";
-import { html, icon, safe, subjectStyle } from "./util.js";
+import { html, icon, reduceMotion, safe, subjectStyle } from "./util.js";
+import { sfx } from "./sfx.js";
 import {
     addList,
     assignTasks,
@@ -15,12 +16,14 @@ import {
     MAX_ITEMS,
     MAX_LISTS,
     parseList,
+    prettyRoster,
     randInt,
     removeActive,
     renameActive,
     rollDice,
     saveHub,
     shuffle,
+    sortRoster,
     splitBySize,
     splitGroups,
     useList,
@@ -41,10 +44,18 @@ const g = {
     angle: 0,
     spinning: false,
     wheel: { excluded: [], winner: "" },
-    groups: { result: null, note: "" },
-    tasks: { result: null },
-    draw: { order: [], shown: 0, coin: "", coinLog: [], dice: [] },
+    groups: { result: null, note: "", at: 0 },
+    tasks: { result: null, at: 0 },
+    draw: { order: [], shown: 0, step: 1, coin: "", coinLog: [], dice: [], orderAt: 0, coinAt: 0, diceAt: 0 },
 };
+
+const stamp = () => performance.now();
+
+/**
+ * Hiệu ứng chỉ chạy lần đầu sau khi có kết quả: mọi thao tác khác cũng vẽ lại
+ * cả màn, nếu không kẹp thời gian thì đồng xu lật lại mỗi lần gieo xúc xắc.
+ */
+const fresh = (at) => at > 0 && performance.now() - at < 2600;
 
 const RADIUS = 146;
 const CX = 150;
@@ -60,6 +71,7 @@ export default {
         g.run += 1;
         g.spinning = false;
         await loadHub();
+        sfx.setEnabled(hub.settings.sound !== false);
         flushHub();
         armExitFlush();
         ctx.subtitle = "Bánh xe · chia nhóm · chia việc — chạy offline";
@@ -77,11 +89,22 @@ export default {
             const element = event.target.closest("[data-act]");
             if (!element) return;
             const act = element.dataset.act;
+            // WebKitGTK chỉ cho phát âm thanh nếu AudioContext dựng trong một thao tác thật.
+            sfx.prime();
 
-            if (act === "gc-open") return go(ctx, element.dataset.sub);
-            if (act === "gc-back") return go(ctx, "home");
+            if (act === "gc-sound") return toggleSound(ctx);
+            if (act === "gc-roster-fix") return fixRoster(root, element.dataset.kind);
+            if (act === "gc-open") {
+                sfx.tap();
+                return go(ctx, element.dataset.sub);
+            }
+            if (act === "gc-back") {
+                sfx.tap();
+                return go(ctx, "home");
+            }
             if (act === "gc-edit") {
                 g.editing = !g.editing;
+                sfx.tap();
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-list-use") {
@@ -96,16 +119,19 @@ export default {
             if (act === "gc-spin") return doSpin(ctx, root);
             if (act === "gc-unpick") {
                 g.wheel.excluded = g.wheel.excluded.filter((name) => name !== element.dataset.name);
+                sfx.remove();
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-reset-picked") {
                 g.wheel.excluded = [];
+                sfx.shuffle();
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-option") {
                 const raw = element.dataset.value;
                 hub.settings[element.dataset.key] = element.dataset.numeric ? Number(raw) : raw;
                 saveHub();
+                sfx.tap();
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-step") return stepNumber(ctx, element.dataset.key, Number(element.dataset.by));
@@ -113,6 +139,7 @@ export default {
             if (act === "gc-clear-groups") {
                 g.groups.result = null;
                 g.groups.note = "";
+                sfx.remove();
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-copy-groups") return copyBlock(groupText(g.groups.result));
@@ -120,21 +147,31 @@ export default {
             if (act === "gc-copy-tasks") return copyBlock(taskText(g.tasks.result));
             if (act === "gc-order") return makeOrder(ctx, root);
             if (act === "gc-reveal") {
+                g.draw.step = 1;
                 g.draw.shown = Math.min(g.draw.order.length, g.draw.shown + 1);
+                g.draw.orderAt = stamp();
+                sfx.deal(g.draw.shown - 1);
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-reveal-all") {
+                g.draw.step = g.draw.order.length - g.draw.shown;
                 g.draw.shown = g.draw.order.length;
+                g.draw.orderAt = stamp();
+                sfx.stagger(g.draw.step, 90);
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-coin") {
                 const face = coinToss();
                 g.draw.coin = face;
                 g.draw.coinLog = [face, ...g.draw.coinLog].slice(0, 20);
+                g.draw.coinAt = stamp();
+                sfx.coin(face);
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-roll") {
                 g.draw.dice = rollDice(hub.settings.diceCount, hub.settings.diceSides);
+                g.draw.diceAt = stamp();
+                sfx.dice(g.draw.dice);
                 return ctx.reload({ transition: "none" });
             }
             if (act === "gc-copy") return copyBlock(element.dataset.text || "");
@@ -181,11 +218,10 @@ function armExitFlush() {
 }
 
 function resetResults() {
-    g.groups.result = null;
-    g.groups.note = "";
-    g.tasks.result = null;
+    g.groups = { result: null, note: "", at: 0 };
+    g.tasks = { result: null, at: 0 };
     g.wheel = { excluded: [], winner: "" };
-    g.draw = { order: [], shown: 0, coin: "", coinLog: [], dice: [] };
+    g.draw = { order: [], shown: 0, step: 1, coin: "", coinLog: [], dice: [], orderAt: 0, coinAt: 0, diceAt: 0 };
     g.angle = 0;
 }
 
@@ -195,6 +231,24 @@ const go = async (ctx, sub) => {
     if (sub === "wheel") g.wheel.winner = "";
     await ctx.reload({ transition: "none" });
 };
+
+function toggleSound(ctx) {
+    hub.settings.sound = hub.settings.sound === false;
+    sfx.setEnabled(hub.settings.sound);
+    saveHub();
+    flushHub();
+    // Bật tiếng thì cho nghe thử một cái — im lặng là dấu hiệu máy thiếu bộ giải mã âm.
+    if (hub.settings.sound) sfx.add();
+    return ctx.reload({ transition: "none" });
+}
+
+/** Nút loa: mặc định bật, lưu cùng các thiết kế khác của hub. */
+function soundButton() {
+    const on = hub.settings.sound !== false;
+    const label = on ? "Tắt âm thanh" : "Bật âm thanh";
+    return html`<button class="btn btn-sm ${on ? "" : "btn-quiet"}" data-act="gc-sound"
+        title="${label}" aria-label="${label}">${icon(on ? "vol" : "volOff", 15)}<span>Âm thanh</span></button>`;
+}
 
 /* ----------------------------------- Hub ----------------------------------- */
 
@@ -211,6 +265,7 @@ function gamesHome() {
             <button class="btn btn-sm ${items.length ? "" : "btn-primary"}" data-act="gc-edit">
                 ${icon("edit", 14)}${g.editing ? "Ẩn" : "Chỉnh danh sách"}
             </button>
+            ${soundButton()}
         </div>
         ${g.editing ? rosterCard() : ""}
         <div class="svc-grid">
@@ -234,6 +289,7 @@ function subShell(title, body) {
                 <b style="font-size:15px">${title}</b>
             </div>
             <div class="spacer"></div>
+            ${soundButton()}
             <button class="btn btn-sm" data-act="gc-edit" data-active="${g.editing ? "1" : ""}">
                 ${icon("edit", 14)}<span data-count="Danh sách · %d">Danh sách · ${items.length}</span>
             </button>
@@ -255,8 +311,8 @@ function rosterCard() {
             </div>
             <div class="card-body">
                 <textarea class="input textarea" data-field="roster" rows="${needsTasks ? 5 : 7}"
-                    placeholder="Nguyễn Văn An&#10;Trần Thị Bình&#10;Lê Văn Cường — dán từ Excel/Google Sheets cũng được">${list.roster}</textarea>
-                <div data-notes>${rosterNote(people)}</div>
+                    placeholder="Nguyễn Văn An&#10;Trần Thị Bình&#10;23000123 - Lê Văn Cường - CNTT — dán thẳng từ Excel/Google Sheets/PDF cũng được">${list.roster}</textarea>
+                <div data-notes>${rosterBoard(people, list.roster)}</div>
                 ${needsTasks ? html`
                     <div class="field-label" style="margin-top:12px">Đầu việc</div>
                     <textarea class="input textarea" data-field="tasks" rows="5"
@@ -267,12 +323,101 @@ function rosterCard() {
         </div>`;
 }
 
-function rosterNote(people) {
-    if (!people.dropped && !people.skipped && !people.capped) return html``;
-    return html`<div class="banner" style="margin-top:10px">${icon("info", 15)}
-        <div class="grow">${people.dropped ? `Đã bỏ ${people.dropped} tên trùng. ` : ""}
-        ${people.skipped ? `Bỏ ${people.skipped} dòng mã số/không phải tên. ` : ""}
-        ${people.capped ? `Chỉ giữ ${MAX_ITEMS} người đầu tiên mỗi danh sách.` : ""}</div></div>`;
+const SAMPLE = ["Nguyễn Văn An", "Trần Thị Bình", "Lê Văn Cường", "Phạm Thị Dung", "Hoàng Văn Em",
+    "Vũ Thị Giang", "Đặng Văn Hà", "Bùi Thị Kim", "Đỗ Văn Lan", "Ngô Thị Mai"];
+
+const ISSUE_KIND = {
+    dup: ["chip-warn", "trùng tên đã có"],
+    code: ["chip-info", "mã số / không phải tên"],
+    upper: ["", "đang in hoa hết"],
+    long: ["chip-warn", "dài bất thường"],
+    rescued: ["chip-ok", "tách tên từ bảng nhiều cột"],
+    cap: ["chip-danger", `vượt ${MAX_ITEMS} người`],
+};
+
+/**
+ * Bảng phân tích sống ngay dưới ô nhập: dán gì cũng thấy app hiểu ra sao, chỉ đích danh
+ * dòng hỏng (chứ không chỉ đếm) và gợi ý đúng nút sửa cần bấm.
+ */
+function rosterBoard(people, text) {
+    const lines = String(text ?? "").split("\n").filter((line) => line.trim()).length;
+    const stats = [html`<span class="chip ${people.items.length ? "chip-ok" : "chip-warn"}">${people.items.length} tên hợp lệ</span>`];
+    if (people.dropped) stats.push(html`<span class="chip chip-warn">${people.dropped} trùng</span>`);
+    if (people.skipped) stats.push(html`<span class="chip chip-info">${people.skipped} dòng mã</span>`);
+    if (people.upper) stats.push(html`<span class="chip">${people.upper} tên in hoa</span>`);
+    if (people.rescued) stats.push(html`<span class="chip">${people.rescued} dòng bảng</span>`);
+    if (people.long) stats.push(html`<span class="chip chip-warn">${people.long} dòng dài</span>`);
+    if (people.capped) stats.push(html`<span class="chip chip-danger">Chỉ lấy ${MAX_ITEMS} đầu</span>`);
+
+    const preview = people.items.slice(0, 8).map((name) => html`<span class="chip chip-tint">${name}</span>`);
+    if (people.items.length > 8) preview.push(html`<span class="chip">+${people.items.length - 8}</span>`);
+
+    const issues = people.issues.slice(0, 3).map((issue) => {
+        const [tone, label] = ISSUE_KIND[issue.kind] || ISSUE_KIND.dup;
+        return html`<div class="rb-line"><span class="chip ${tone}">${label}</span>
+            <span class="grow t1">${clip(issue.value, 44)}</span></div>`;
+    });
+    if (people.issues.length > 3) {
+        issues.push(html`<div class="rb-line muted">còn ${people.issues.length - 3} dòng khác cần xem</div>`);
+    }
+
+    const actions = [];
+    if (people.upper) {
+        actions.push(html`<button class="btn btn-sm" data-act="gc-roster-fix" data-kind="case">
+            ${icon("spark", 13)}Viết hoa kiểu tên</button>`);
+    }
+    if (people.dropped || people.skipped || people.rescued) {
+        actions.push(html`<button class="btn btn-sm" data-act="gc-roster-fix" data-kind="prune">
+            ${icon("list", 13)}Chỉ giữ ${people.items.length} tên</button>`);
+    }
+    if (people.items.length > 1) {
+        actions.push(html`<button class="btn btn-sm" data-act="gc-roster-fix" data-kind="sort">
+            ${icon("chevronD", 13)}Sắp xếp A→Z</button>`);
+    }
+    if (!people.items.length) {
+        actions.push(html`<button class="btn btn-sm" data-act="gc-roster-fix" data-kind="sample">
+            ${icon("users", 13)}Thử với 10 tên mẫu</button>`);
+    }
+
+    return html`<div class="roster-board">
+        <div class="meta-chips">${stats}</div>
+        ${preview.length ? html`<div class="meta-chips rb-preview">${preview}</div>` : ""}
+        ${issues.length ? html`<div class="rb-issues">${issues}</div>` : ""}
+        ${actions.length ? html`<div class="rb-actions">${actions}</div>` : ""}
+        <div class="rb-hint">${lines
+            ? `Nhận ${people.items.length} tên từ ${lines} dòng — mỗi dòng một người, cách nhau bằng dấu phẩy cũng được.`
+            : "Dán danh sách vào ô trên; tên trùng, mã số học phần và số thứ tự sẽ được nhận ra ngay."}</div>
+    </div>`;
+}
+
+function fixRoster(root, kind) {
+    const box = root.querySelector("[data-field='roster']");
+    if (!box) return;
+    const before = box.value;
+    const after = kind === "case" ? prettyRoster(before)
+        : kind === "sort" ? sortRoster(before)
+            : kind === "sample" ? SAMPLE.join("\n")
+                : parseList(before).items.join("\n");
+    if (after === before) {
+        sfx.warn();
+        toast("Danh sách không có gì để sửa.", "", 2400);
+        return;
+    }
+    box.value = after;
+    currentList().roster = after;
+    saveHub();
+    flushHub();
+    paintCounts(root, after);
+    if (g.sub === "wheel" && !g.spinning) paintWheel(root);
+    box.focus();
+    box.setSelectionRange(after.length, after.length);
+    sfx.add();
+    toast(
+        kind === "sample" ? "Đã nhập danh sách mẫu — sửa lại tên lớp bạn rồi quay."
+            : `Đã ${kind === "case" ? "viết hoa lại tên" : kind === "sort" ? "sắp xếp A→Z" : "gọn danh sách"}.`,
+        "ok",
+        2400,
+    );
 }
 
 // Gõ/dán thì không reload (mất con trỏ), nên số đếm và cảnh báo phải vẽ tay.
@@ -286,7 +431,7 @@ function paintCounts(root, roster) {
         el.classList.toggle("chip-warn", n === 0);
     });
     root.querySelectorAll("[data-notes]").forEach((el) => {
-        el.innerHTML = rosterNote(people).__html;
+        el.innerHTML = rosterBoard(people, roster).__html;
     });
 }
 
@@ -384,11 +529,12 @@ function wheelPage() {
                             <span>Đã quay thì loại khỏi lần sau</span>
                         </label>
                     </div>
+                    ${fresh(g.wheel.winAt) && !reduceMotion() ? confettiLayer() : ""}
                 </div>
             </div>
             <div>
                 ${g.wheel.winner
-                    ? html`<div class="card gcard" style="${subjectStyle(g.wheel.winner)}">
+                    ? html`<div class="card gcard" data-pop="${fresh(g.wheel.winAt) ? "1" : ""}" style="${subjectStyle(g.wheel.winner)}">
                           <div class="card-head">${icon("star", 15)}<h3>Kết quả</h3>
                               <span class="right chip chip-ok">Vừa quay</span></div>
                           <div class="card-body">
@@ -498,6 +644,7 @@ function doSpin(ctx, root) {
     if (g.spinning) return;
     const items = wheelPool();
     if (!items.length) {
+        sfx.warn();
         toast("Danh sách đã quay hết — bấm Chơi lại từ đầu.", "warn", 3200);
         return;
     }
@@ -518,22 +665,28 @@ function doSpin(ctx, root) {
     const finish = g.angle + turns * 360 + delta;
 
     paintWheel(root);
+    const mount = root.querySelector(".wheel-mount");
     const pot = root.querySelector(".wheel-pot");
+    const needle = root.querySelector(".wheel-needle");
     if (!pot) return;
 
     const token = ++g.run;
     g.spinning = true;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    if (reduceMotion()) {
         g.angle = target;
         pot.setAttribute("transform", `rotate(${target.toFixed(2)} ${CX} ${CY})`);
         g.spinning = false;
+        if (mount) delete mount.dataset.spin;
         finishSpin(items[winner], ctx, token !== g.run || !pot.isConnected);
         return;
     }
 
+    if (mount) mount.dataset.spin = "1";
+    sfx.wheelBegin();
     const start = performance.now();
     const duration = 3400;
+    // Đạo hàm của easing bậc 4: tốc độ (deg/ms) ở đầu vòng quay, dùng cho kim + tick.
+    const speed0 = ((finish - g.angle) * 4) / duration;
     const step = (now) => {
         if (token !== g.run || !pot.isConnected) {
             g.spinning = false;
@@ -543,10 +696,15 @@ function doSpin(ctx, root) {
         const eased = 1 - (1 - t) ** 4;
         const angle = g.angle + (finish - g.angle) * eased;
         pot.setAttribute("transform", `rotate(${angle.toFixed(2)} ${CX} ${CY})`);
+        const bend = Math.min(12, speed0 * (1 - t) ** 3 * 6);
+        needle?.setAttribute("transform", `rotate(${(-bend).toFixed(1)} ${CX} 1)`);
+        sfx.tick(angle, seg);
         if (t < 1) {
             requestAnimationFrame(step);
             return;
         }
+        if (mount) delete mount.dataset.spin;
+        needle?.removeAttribute("transform");
         g.angle = ((finish % 360) + 360) % 360;
         g.spinning = false;
         finishSpin(items[winner], ctx, false);
@@ -557,9 +715,29 @@ function doSpin(ctx, root) {
 function finishSpin(name, ctx, aborted) {
     if (aborted) return;
     g.wheel.winner = name;
+    g.wheel.winAt = stamp();
     if (hub.settings.excludePicked && !g.wheel.excluded.includes(name)) g.wheel.excluded.push(name);
+    sfx.win();
     toast(`Bánh xe gọi: ${name}`, "ok", 2600);
     ctx.reload({ transition: "none" });
+}
+
+/**
+ * Giấy bắn thuần CSS: không hẹn giờ, không rAF, node chết cùng lần vẽ lại kế tiếp.
+ * Random chỉ ở số đo nên mới ghép chuỗi thẳng — không có chữ nào của người dùng rơi vào đây.
+ */
+function confettiLayer() {
+    const bits = [];
+    for (let i = 0; i < 34; i += 1) {
+        const angle = (i / 34) * Math.PI * 2 + Math.random() * 0.3;
+        const reach = 70 + Math.random() * 95;
+        const dx = Math.round(Math.cos(angle) * reach);
+        const dy = Math.round(Math.sin(angle) * reach * 0.65 + 110 + Math.random() * 70);
+        const size = 5 + Math.round(Math.random() * 4);
+        bits.push(`<i style="--dx:${dx}px;--dy:${dy}px;--rot:${Math.round(200 + Math.random() * 420)}deg;`
+            + `--d:${Math.round(Math.random() * 150)}ms;width:${size}px;height:${size + 4}px;background:var(--sub-${i % 5 + 1})"></i>`);
+    }
+    return safe(`<div class="fx-confetti">${bits.join("")}</div>`);
 }
 
 /* -------------------------------- Chia nhóm -------------------------------- */
@@ -568,6 +746,7 @@ function groupsPage() {
     const people = parseList(currentList().roster).items;
     const settings = hub.settings;
     const size = settings.groupMode === "count" ? settings.groups : settings.perGroup;
+    const deal = fresh(g.groups.at) && !reduceMotion();
     return html`
         <div class="card" style="margin-bottom:12px">
             <div class="card-body">
@@ -602,12 +781,14 @@ function groupsPage() {
             ? html`
                 <div class="grid grid-2">
                     ${g.groups.result.map(
-                        (group, index) => html`<div class="card gcard" style="${subjectStyle(`nhom-${index + 1}`)}">
+                        (group, index) => html`<div class="card gcard" data-in="${deal ? "1" : ""}"
+                            style="${subjectStyle(`nhom-${index + 1}`)};--i:${Math.min(index, 12)}">
                             <div class="card-head">${icon("users", 15)}<h3>Nhóm ${index + 1}</h3>
                                 <span class="right chip">${group.length} bạn</span></div>
                             <div class="list">
                                 ${group.map(
-                                    (name) => html`<div class="row"><span class="grow t1 selectable">${name}</span></div>`,
+                                    (name, slot) => html`<div class="row" style="--j:${Math.min(slot, 10)}">
+                                        <span class="grow t1 selectable">${name}</span></div>`,
                                 )}
                             </div>
                         </div>`,
@@ -627,6 +808,7 @@ function makeGroups(ctx, root) {
     const people = parseList(root.querySelector("[data-field='roster']")?.value ?? currentList().roster).items;
     const settings = hub.settings;
     if (people.length < 2) {
+        sfx.warn();
         toast("Cần ít nhất 2 bạn trong danh sách.", "warn", 3000);
         return;
     }
@@ -646,6 +828,9 @@ function makeGroups(ctx, root) {
     }
     g.groups.result = result;
     g.groups.note = note;
+    g.groups.at = stamp();
+    sfx.shuffle();
+    sfx.stagger(result.length, 110);
     return ctx.reload({ transition: "none" });
 }
 
@@ -658,6 +843,7 @@ function tasksPage() {
     const people = parseList(currentList().roster).items;
     const tasks = parseList(currentList().tasks, false).items;
     const result = g.tasks.result;
+    const deal = fresh(g.tasks.at) && !reduceMotion();
     const heaviest = result ? Math.max(...result.map((row) => row.tasks.length)) : 0;
     return html`
         <div class="card" style="margin-bottom:12px">
@@ -682,12 +868,12 @@ function tasksPage() {
             </div>
         </div>
         ${result
-            ? html`<div class="card">
+            ? html`<div class="card" data-pop="${deal ? "1" : ""}">
                   <div class="card-head">${icon("list", 15)}<h3>Phân công</h3>
                       <span class="right chip">Nhiều nhất ${heaviest} việc</span></div>
                   <div class="list">
                       ${result.map(
-                          (row) => html`<div class="row">
+                          (row, index) => html`<div class="row" data-in="${deal ? "1" : ""}" style="--i:${Math.min(index, 14)}">
                               <div class="grow">
                                   <div class="t1 selectable">${row.name}</div>
                                   <div class="t2 selectable" style="white-space:normal">${row.tasks.join(" · ") || "Không có việc"}</div>
@@ -709,11 +895,15 @@ function makeTasks(ctx, root) {
     const people = parseList(root.querySelector("[data-field='roster']")?.value ?? currentList().roster).items;
     const tasks = parseList(root.querySelector("[data-field='tasks']")?.value ?? currentList().tasks, false).items;
     if (!people.length || !tasks.length) {
+        sfx.warn();
         toast("Cần cả danh sách người và danh sách việc.", "warn", 3000);
         return;
     }
     const pool = hub.settings.taskMode === "one" ? tasks.slice(0, people.length) : tasks;
     g.tasks.result = assignTasks(pool, people);
+    g.tasks.at = stamp();
+    sfx.shuffle();
+    sfx.stagger(g.tasks.result.length, 70, 6);
     return ctx.reload({ transition: "none" });
 }
 
@@ -725,6 +915,10 @@ const taskText = (result) =>
 function drawPage() {
     const people = parseList(currentList().roster).items;
     const order = g.draw.order;
+    const motion = !reduceMotion();
+    const reveal = fresh(g.draw.orderAt) && motion;
+    const flip = fresh(g.draw.coinAt) && motion;
+    const tumble = fresh(g.draw.diceAt) && motion;
     return html`
         <div class="grid grid-3" style="align-items:start">
             <div class="card">
@@ -736,7 +930,8 @@ function drawPage() {
                     ${order.length
                         ? html`<ol class="list pill-list">
                                   ${order.slice(0, g.draw.shown).map(
-                                      (name, index) => html`<li class="row"><span class="chip chip-tint">${index + 1}</span>
+                                      (name, index) => html`<li class="row" data-in="${reveal && index >= g.draw.shown - g.draw.step ? "1" : ""}">
+                                          <span class="chip chip-tint">${index + 1}</span>
                                           <span class="grow t1 selectable">${name}</span></li>`,
                                   )}
                               </ol>
@@ -754,7 +949,13 @@ function drawPage() {
                 <div class="card-head">${icon("coin", 15)}<h3>Đồng xu</h3></div>
                 <div class="card-body">
                     <button class="btn btn-block" data-act="gc-coin">${icon("refresh", 15)}Tung</button>
-                    ${g.draw.coin ? html`<div class="draw-big selectable">${g.draw.coin}</div>` : ""}
+                    ${g.draw.coin ? html`<div class="coin-flip" data-flip="${flip ? "1" : ""}" data-face="${g.draw.coin}"
+                            aria-label="Đồng xu ra ${g.draw.coin}">
+                          <div class="coin-in">
+                              <span class="coin-face coin-a">Sấp</span>
+                              <span class="coin-face coin-b">Ngửa</span>
+                          </div>
+                      </div>` : ""}
                     ${g.draw.coinLog.length
                         ? html`<div class="meta-chips">${g.draw.coinLog.map((face) => html`<span class="chip ${face === "Sấp" ? "chip-tint" : ""}">${face}</span>`)}</div>`
                         : ""}
@@ -780,7 +981,10 @@ function drawPage() {
                     <button class="btn btn-primary btn-block" data-act="gc-roll">${icon("dice", 15)}Gieo</button>
                     ${g.draw.dice.length
                         ? html`<div class="meta-chips" style="margin-top:10px">
-                                  ${g.draw.dice.map((face) => html`<span class="chip chip-ok die-face">${face}</span>`)}
+                                  ${g.draw.dice.map(
+                                      (face, index) => html`<span class="chip chip-ok die-face" data-tumble="${tumble ? "1" : ""}"
+                                          style="--i:${Math.min(index, 12)}">${face}</span>`,
+                                  )}
                                   <span class="chip">Tổng ${g.draw.dice.reduce((sum, face) => sum + face, 0)}</span>
                               </div>`
                         : ""}
@@ -792,11 +996,16 @@ function drawPage() {
 function makeOrder(ctx, root) {
     const people = parseList(root.querySelector("[data-field='roster']")?.value ?? currentList().roster).items;
     if (people.length < 2) {
+        sfx.warn();
         toast("Cần ít nhất 2 bạn trong danh sách.", "warn", 3000);
         return;
     }
     g.draw.order = shuffle(people);
     g.draw.shown = 1;
+    g.draw.step = 1;
+    g.draw.orderAt = stamp();
+    sfx.shuffle();
+    sfx.deal(0);
     return ctx.reload({ transition: "none" });
 }
 
@@ -814,6 +1023,7 @@ async function stepNumber(ctx, key, by) {
 function copyBlock(text) {
     const value = String(text || "").trim();
     if (!value) {
+        sfx.warn();
         toast("Chưa có gì để sao chép.", "warn", 2600);
         return;
     }

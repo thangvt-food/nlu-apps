@@ -6,7 +6,7 @@ import { fetchTkb, exportIcs, data, remember } from "./api.js";
 import { openSheet, toast, toastCode } from "./ui.js";
 import { sampleTkb } from "./sample.js";
 import {
-    $, DAY_LABELS, addDays, dayNumber, html, icon, hhmm, parseVn,
+    $, DAY_LABELS, addDays, dayNumber, html, icon, hhmm, parseVn, reduceMotion,
     safe, startOfWeek, subjectStyle, toVn,
 } from "./util.js";
 
@@ -130,7 +130,7 @@ function revealWeekStrip(root) {
 }
 
 function smoothScrollLeft(el, target) {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (reduceMotion()) {
         el.scrollLeft = target;
         return;
     }

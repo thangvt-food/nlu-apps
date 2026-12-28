@@ -26,7 +26,7 @@ liệu mẫu, `F1` mở bảng phím tắt kiểu cheatsheet).
 | **Đánh giá** | **Khảo sát giảng viên** (đợt khảo sát, bộ câu hỏi, tự điền điểm & nộp hàng loạt có xác nhận, xem trước) và **Điểm rèn luyện DRL** (đăng nhập riêng, cấp điểm nhanh, bảng điểm chi tiết + sửa điểm, chấm theo MSSV chia 7 nhóm). |
 | **Dịch vụ** | **NLS**: Việc làm, Đồ thất lạc, GPLX 2 bánh (native, công khai); Nhà trọ, Giấy xác nhận, Cập nhật thông tin, Lịch sử đăng ký mở trong cửa sổ NLS ngay trong app để giữ phiên Google. |
 | **Học vụ** | Port từ cổng DKMH chính thức: **Học phí** (tổng hợp + chi tiết từng kỳ), **CTĐT** (môn theo học kỳ, đã đạt/đang học), **Môn tiên quyết**, **Thông báo**, **Lý lịch** (kèm địa chỉ), **Góp ý kiến** (xem + gửi). Tổng quan cũng có thẻ tín chỉ tích luỹ/tổng CTĐT, ĐRL, học phí còn nợ, cố vấn học tập, cảnh báo học vụ. |
-| **Trò chơi** | Mini-game cho làm việc nhóm, chạy offline không cần đăng nhập: **Bánh xe may mắn** (quay có kết quả thật, loại người đã trúng), **Chia nhóm ngẫu nhiên** (theo số nhóm hoặc sĩ số mỗi nhóm), **Chia việc** (phát round-robin, lệch tối đa 1 việc), **Bốc thăm / đồng xu / xúc xắc**. Dán danh sách kiểu gì cũng tách được (một dòng/người, dấu phẩy, số thứ tự, bản xuất CSV/DRL), lưu tối đa 6 danh sách theo lớp. |
+| **Trò chơi** | Mini-game cho làm việc nhóm, chạy offline không cần đăng nhập: **Bánh xe may mắn** (quay có kết quả thật, loại người đã trúng), **Chia nhóm ngẫu nhiên** (theo số nhóm hoặc sĩ số mỗi nhóm), **Chia việc** (phát round-robin, lệch tối đa 1 việc), **Bốc thăm / đồng xu / xúc xắc**. Có âm thanh tổng hợp + hiệu ứng quay/lật/giấy bắn (tắt bằng nút loa, tự tôn trọng `prefers-reduced-motion`). Dán danh sách kiểu gì cũng tách được (một dòng/người, dấu phẩy, số thứ tự, bản xuất CSV/DRL) và bảng phân tích ngay dưới ô nhập chỉ đúng dòng trùng/dòng mã số/tên in hoa rồi sửa hộ một click; lưu tối đa 6 danh sách theo lớp. |
 
 | Thời khóa biểu | Bảng điểm |
 | --- | --- |
@@ -82,6 +82,7 @@ ui/                   Giao diện: HTML + CSS + ES module thuần (không bundle
   js/api.js           Cầu nối duy nhất sang Rust qua window.__TAURI__.core.invoke
   js/sample.js        Dữ liệu mẫu tự sinh (tên môn/giảng viên đều giả định)
   js/games-core.js    Logic thuần của màn Trò chơi: tách danh sách, RNG đều, chia nhóm/việc, lưu đĩa
+  js/sfx.js           Âm thanh màn Trò chơi tổng hợp bằng Web Audio (không có file .wav trong repo)
   js/view-*.js        Chín màn hình
 .github/workflows/    Build đa nền tảng + phát hành GitHub Release công khai
 ```
@@ -194,6 +195,9 @@ Cần biết:
 - Chế độ demo chỉ có dữ liệu mẫu cho các màn học vụ; **Đánh giá** và **Dịch vụ cần kết nối thật**.
 - Ngược lại, màn **Trò chơi** không gọi bất kỳ cổng nào: dùng được khi chưa đăng nhập, khi mất
   mạng, và cũng không gửi danh sách tên của lớp đi đâu cả.
+- Âm thanh Trò chơi do webview tự tổng hợp (Web Audio). Trên Linux, WebKit phát qua GStreamer
+  `autoaudiosink` — máy thiếu `gst-plugins-good` thì app vẫn chạy bình thường nhưng **không kêu**
+  (không có lỗi nào hiện ra). Bắt đầu bằng gói `gst-plugins-good` rồi bật lại nút loa.
 - Ghi danh/huỷ môn (DKMH), nộp khảo sát (zms), lưu điểm rèn luyện (DRL) là thao tác **ghi thật** lên
   hệ thống của trường, luôn có hộp thoại xác nhận trước khi gửi.
 - DRL dùng tài khoản riêng của `dgrl.hcmuaf.edu.vn`; phiên DRL chỉ lưu trong bộ nhớ tạm.

@@ -36,6 +36,10 @@ export function render(target, content) {
 export const $ = (selector, scope = document) => scope.querySelector(selector);
 export const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
+/** CSS có @media kill animation, còn JS rAF thì phải tự hỏi. */
+export const reduceMotion = () =>
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+
 /** Uỷ quyền sự kiện: gắn một lần cho cả danh sách render lại. */
 export function onClick(root, selector, handler) {
     root.addEventListener("click", (event) => {
@@ -91,6 +95,8 @@ const PATHS = {
     coin: '<ellipse cx="12" cy="8.4" rx="7.4" ry="3.6"/><path d="M4.6 8.4v7.2c0 2 3.3 3.6 7.4 3.6s7.4-1.6 7.4-3.6V8.4"/>',
     shuffle:
         '<path d="M3.5 6.5h3.2c1.8 0 2.8 1.1 3.9 2.9M3.5 17.5h3.2c1.8 0 2.8-1.1 3.9-2.9M14.1 14.6c1.1-1.8 2.1-2.9 3.9-2.9h2.5"/><path d="M17.4 4.6 20.6 7.4 17.4 10.2M17.4 13.8 20.6 16.6 17.4 19.4"/>',
+    vol: '<path d="M4.5 9.4v5.2h3.1l4.3 3.6V5.8l-4.3 3.6z"/><path d="M15.4 9.2a4.1 4.1 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+    volOff: '<path d="M4.5 9.4v5.2h3.1l4.3 3.6V5.8l-4.3 3.6z"/><path d="M15.6 9.8 20 14.2M20 9.8l-4.4 4.4"/>',
 };
 
 export function icon(name, size = 17, stroke = 1.75) {

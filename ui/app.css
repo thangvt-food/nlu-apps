@@ -2505,11 +2505,13 @@ kbd {
     display: flex;
     flex-direction: column;
     gap: 14px;
+    position: relative;
 }
 
 .wheel-mount {
     display: grid;
     place-items: center;
+    position: relative;
 }
 
 .wheel-svg {
@@ -2597,12 +2599,43 @@ kbd {
     padding: 7px 4px;
 }
 
-.draw-big {
-    font-size: 26px;
+/* Đồng xu lật 3D: mặt thật nằm quay vào trong, trang thái nghỉ do data-face quyết định
+   nên tắt animation (reduced motion) vẫn thấy đúng mặt, không cần JS. */
+.coin-flip {
+    display: grid;
+    place-items: center;
+    margin: 14px 0 10px;
+    perspective: 640px;
+}
+
+.coin-in {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    transform-style: preserve-3d;
+}
+
+.coin-flip[data-face="Ngửa"] .coin-in {
+    transform: rotateY(180deg);
+}
+
+.coin-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 19px;
     font-weight: 700;
-    text-align: center;
-    margin: 10px 0;
-    color: var(--md-primary);
+    color: #43290a;
+    background: radial-gradient(circle at 32% 26%, #ffe9a8, #d8a63f 60%, #8f6320);
+    box-shadow: var(--shadow-2);
+    backface-visibility: hidden;
+    user-select: text;
+}
+
+.coin-b {
+    transform: rotateY(180deg);
 }
 
 .die-face {
@@ -2613,6 +2646,229 @@ kbd {
 /* body đặt user-select: none — tên và kết quả phải bôi đen để copy sang chat được. */
 .selectable {
     user-select: text;
+}
+
+/* ------------------------------ Hiệu ứng trò chơi ------------------------------
+   Mọi animation gắn theo thuộc tính data-* để JS chỉ việc đổi nội dung, khỏi hẹn giờ.
+   Keyframe nào cũng kết thúc đúng bằng kiểu tự nhiên → reduced motion (kill duration
+   ở khối @media chung) vẫn hiển thị đầy đủ, chỉ là không có chuyển động. */
+
+/* Bánh xe đang quay: quầng sáng đuổi theo vách + viền nóng lên. */
+.wheel-mount[data-spin="1"]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 322px;
+    height: 322px;
+    margin: -161px 0 0 -161px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from 0deg, transparent 0 58%, var(--sub-2-soft) 70%, transparent 80%, var(--sub-5-soft) 92%, transparent 100%);
+    -webkit-mask: radial-gradient(circle, transparent 0 63%, #000 67%, #000 94%, transparent 99%);
+    mask: radial-gradient(circle, transparent 0 63%, #000 67%, #000 94%, transparent 99%);
+    animation: spin 1s linear infinite;
+}
+
+.wheel-mount[data-spin="1"] .wheel-svg {
+    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.5)) saturate(1.14);
+}
+
+.wheel-mount[data-spin="1"] .wheel-rim {
+    stroke: var(--md-primary);
+    stroke-width: 2.6;
+}
+
+/* Giấy bắn sau khi dừng: 34 mẩu tự rơi bằng biến --dx/--dy/--rot JS random. */
+.fx-confetti {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: min(330px, 100%);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.fx-confetti i {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    border-radius: 2px;
+    opacity: 0;
+    animation: fx-confetti 1150ms var(--ease-out) var(--d, 0ms) forwards;
+}
+
+@keyframes fx-confetti {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(0deg) scale(0.6);
+    }
+    12% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1);
+    }
+}
+
+/* Kết quả lộ dần: thẻ bay lên, dòng trong thẻ theo sau. */
+.gcard[data-in="1"],
+.list [data-in="1"] {
+    animation: fx-rise 340ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.gcard[data-in="1"] .row {
+    animation: fx-fade 280ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms + var(--j, 0) * 26ms);
+}
+
+@keyframes fx-rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fx-fade {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Thẻ kết quả "nảy" lên ngay khi có. */
+.card[data-pop="1"] {
+    animation: fx-pop 460ms var(--ease-spring) backwards;
+}
+
+@keyframes fx-pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    55% {
+        opacity: 1;
+        transform: scale(1.03);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes fx-coin-a {
+    0% {
+        transform: translateY(-52px) rotateY(0deg) scale(0.94);
+    }
+    60% {
+        transform: translateY(6px) rotateY(540deg) scale(1.04);
+    }
+    100% {
+        transform: translateY(0) rotateY(720deg) scale(1);
+    }
+}
+
+@keyframes fx-coin-b {
+    0% {
+        transform: translateY(-52px) rotateY(180deg) scale(0.94);
+    }
+    60% {
+        transform: translateY(6px) rotateY(720deg) scale(1.04);
+    }
+    100% {
+        transform: translateY(0) rotateY(900deg) scale(1);
+    }
+}
+
+.coin-flip[data-flip="1"][data-face="Sấp"] .coin-in {
+    animation: fx-coin-a 900ms var(--ease-out);
+}
+
+.coin-flip[data-flip="1"][data-face="Ngửa"] .coin-in {
+    animation: fx-coin-b 900ms var(--ease-out);
+}
+
+@keyframes fx-die {
+    0% {
+        opacity: 0;
+        transform: translateY(-18px) rotate(-28deg) scale(0.6);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(2px) rotate(8deg) scale(1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.die-face[data-tumble="1"] {
+    animation: fx-die 420ms var(--ease-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Bảng phân tích danh sách. */
+.roster-board {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--md-outline-variant);
+    border-radius: var(--r-sm);
+    background: var(--md-surface-container-low);
+}
+
+.rb-preview {
+    margin-top: 7px;
+}
+
+.rb-issues {
+    display: grid;
+    gap: 4px;
+    margin-top: 9px;
+}
+
+.rb-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 12.5px;
+    color: var(--text-2);
+}
+
+.rb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.rb-hint {
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--text-3);
+    line-height: 1.45;
+}
+
+/* Kill duration toàn cục không tắt animation lặp vô hạn — phải tự gỡ kẻo cháy CPU. */
+@media (prefers-reduced-motion: reduce) {
+    .wheel-mount[data-spin="1"]::before {
+        animation: none !important;
+    }
+
+    .fx-confetti {
+        display: none !important;
+    }
 }
 
 @media (max-width: 900px) {

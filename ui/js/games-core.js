@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS = {
     taskMode: "even",
     diceSides: 6,
     diceCount: 1,
+    sound: true,
 };
 
 /** Tài liệu lưu trên đĩa. Kết quả đang hiển thị cố ý không nằm ở đây. */
@@ -81,12 +82,15 @@ const QUOTES = /^[“”"']+|[“”"']+$/g;
 /** Dòng chỉ toàn số (MSSV, năm học) hoặc mã lớp/danh hiệu viết liền có chữ + số. */
 const ID_LIKE = /^[\d.\-\s/]{5,}$/;
 const CODE_LIKE = /^(?=[A-Za-z0-9-]+$)(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9-]{3,14}$/;
+/** Tên in hoa hết (dán từ PDF/bảng điểm) — chữ thường và số không lọt vào đây. */
+const ALL_CAPS = /^[\p{Lu}\p{M}][\p{Lu}\p{M}'’.\-() ]{1,}$/u;
 
 /**
  * Dán kiểu gì cũng ra tên: mỗi dòng một người, hoặc ngăn nhau bằng dấu phẩy/chấm phẩy/tab,
  * có số thứ tự đầu dòng cũng được. Dòng nhiều cột kiểu "23000123 - Nguyễn Văn An - CNTT"
  * giữ đoạn dài nhất; dòng chỉ toàn số hay mã lớp thì bỏ hẳn.
  * `loose = false` chỉ tách theo dòng — dùng cho đầu việc vì mô tả hay có dấu phẩy.
+ * `issues` + `upper`/`rescued`/`long` phục vụ bảng phân tích; các con đếm cũ giữ nguyên nghĩa.
  */
 export function parseList(text, loose = true) {
     const raw = String(text ?? "").replace(/\r/g, "").replace(INVISIBLE, " ");
@@ -96,8 +100,15 @@ export function parseList(text, loose = true) {
         .flat();
     const items = [];
     const seen = new Set();
+    const issues = [];
+    const note = (kind, value) => {
+        if (issues.length < 40) issues.push({ kind, value });
+    };
     let dropped = 0;
     let skipped = 0;
+    let upper = 0;
+    let rescued = 0;
+    let long = 0;
     let capped = false;
 
     for (const line of lines) {
@@ -108,25 +119,59 @@ export function parseList(text, loose = true) {
         const columns = name.split(/\s*[-–]\s*/);
         if (columns.length > 2) {
             const best = columns.reduce((a, b) => (b.length > a.length ? b : a), "");
+            if (best.trim() && best.trim() !== name) {
+                rescued += 1;
+                note("rescued", name);
+            }
             if (best.trim()) name = best.trim();
         }
         if (ID_LIKE.test(name) || (loose && CODE_LIKE.test(name))) {
             skipped += 1;
+            note("code", name);
             continue;
         }
         const fingerprint = normalizeVi(name);
         if (seen.has(fingerprint)) {
             dropped += 1;
+            note("dup", name);
             continue;
         }
         if (items.length >= MAX_ITEMS) {
             capped = true;
+            note("cap", name);
             break;
+        }
+        if (loose && ALL_CAPS.test(name)) {
+            upper += 1;
+            note("upper", name);
+        }
+        // Tên thật của người Việt hiếm khi dài quá 48 ký tự — dòng dài thường là cả đoạn dán nhầm.
+        if (loose && name.length > 48) {
+            long += 1;
+            note("long", name);
         }
         seen.add(fingerprint);
         items.push(name);
     }
-    return { items, dropped, skipped, capped };
+    return { items, dropped, skipped, capped, upper, rescued, long, issues };
+}
+
+/** Viết hoa lại tên in hoa cho cả danh sách, giữ nguyên dòng không phải tên. */
+export function prettyRoster(text) {
+    const word = (chunk) => chunk.charAt(0).toUpperCase() + chunk.slice(1).toLowerCase();
+    return String(text ?? "")
+        .split("\n")
+        .map((line) => (ALL_CAPS.test(line.trim()) ? line.trim().split(/\s+/).map(word).join(" ") : line))
+        .join("\n");
+}
+
+/** Sắp xếp theo bảng chữ cái Việt Nam, giữ nguyên ngắt dòng. */
+export function sortRoster(text) {
+    return String(text ?? "")
+        .split("\n")
+        .filter((line) => line.trim())
+        .sort((a, b) => a.trim().localeCompare(b.trim(), "vi", { sensitivity: "base" }))
+        .join("\n");
 }
 
 /* -------------------------------- Chia nhóm/việc -------------------------------- */
